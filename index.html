@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es">
 <head>
@@ -5,48 +6,159 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07130f">
 <title>COPA ÁNGELES 2027</title>
+
 <style>
 :root{--bg:#07130f;--panel:#10231b;--gold:#d8b45a;--muted:#a8b7ae;--line:#294237}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#183a2b 0,transparent 34%),var(--bg);color:#f5f7f5;font-family:Arial,Helvetica,sans-serif}
-.wrap{max-width:1120px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:10px 0 18px}
-.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:1px}.crest{width:48px;height:48px;border:2px solid var(--gold);border-radius:14px;display:grid;place-items:center;color:var(--gold);font-size:25px}
-nav{display:flex;gap:18px;flex-wrap:wrap}a{color:#e9d49a;text-decoration:none;font-size:14px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 80% 0,#183a2b 0,transparent 34%),var(--bg);color:#f5f7f5;font-family:Arial,Helvetica,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:10px 0 18px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:1px}
+.crest{width:48px;height:48px;border:2px solid var(--gold);border-radius:14px;display:grid;place-items:center;color:var(--gold);font-size:25px}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+a{color:#e9d49a;text-decoration:none;font-size:14px}
 .hero{padding:64px 0 48px;display:grid;grid-template-columns:1.3fr .7fr;gap:28px;align-items:center}
-.kicker{color:var(--gold);font-weight:bold;letter-spacing:3px;font-size:12px}.hero h1{font-size:clamp(42px,7vw,76px);line-height:.98;margin:14px 0}.hero h1 span{color:var(--gold)}.hero p{color:var(--muted);line-height:1.7;max-width:580px}
+.kicker{color:var(--gold);font-weight:bold;letter-spacing:3px;font-size:12px}
+.hero h1{font-size:clamp(42px,7vw,76px);line-height:.98;margin:14px 0}
+.hero h1 span{color:var(--gold)}
+.hero p{color:var(--muted);line-height:1.7;max-width:580px}
 .cta{display:inline-block;margin-top:14px;background:var(--gold);color:#10160f;padding:13px 20px;border-radius:9px;font-weight:800}
 .trophy{min-height:245px;border:1px solid #6e5b2e;border-radius:22px;background:linear-gradient(145deg,#183b2c,#0c1913);display:grid;place-items:center;font-size:100px;box-shadow:0 20px 55px #0006}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 42px}.stat,.card{background:linear-gradient(145deg,#12271e,#0c1b14);border:1px solid var(--line);border-radius:15px;padding:19px}.stat b{display:block;color:var(--gold);font-size:27px;margin-bottom:5px}.stat small{color:var(--muted)}
-section{margin:42px 0}h2{font-size:25px;margin:0 0 16px}.sub{color:var(--muted);margin-top:-7px}
-.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.cat{font-size:24px;font-weight:900;color:var(--gold)}
-.results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.match{display:flex;align-items:center;justify-content:space-between;gap:12px}.team{font-weight:bold}.score{font-size:28px;font-weight:900;color:var(--gold);white-space:nowrap}.tag{font-size:11px;color:var(--muted);margin-top:7px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 42px}
+.stat,.card{background:linear-gradient(145deg,#12271e,#0c1b14);border:1px solid var(--line);border-radius:15px;padding:19px}
+.stat b{display:block;color:var(--gold);font-size:27px;margin-bottom:5px}
+.stat small{color:var(--muted)}
+section{margin:42px 0}
+h2{font-size:25px;margin:0 0 16px}
+.sub{color:var(--muted);margin-top:-7px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cat{font-size:24px;font-weight:900;color:var(--gold)}
+.results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.match{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.team{font-weight:bold}
+.score{font-size:28px;font-weight:900;color:var(--gold);white-space:nowrap}
+.tag{font-size:11px;color:var(--muted);margin-top:7px}
 .notice{border-left:3px solid var(--gold);padding:14px 18px;background:#10231b;border-radius:0 10px 10px 0;color:var(--muted)}
 footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:13px}
-@media(max-width:700px){.hero{grid-template-columns:1fr;padding:42px 0 30px}.trophy{min-height:150px;font-size:72px}.stats,.cats{grid-template-columns:repeat(2,1fr)}.results{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}nav{gap:13px}}
+@media(max-width:700px){
+.hero{grid-template-columns:1fr;padding:42px 0 30px}
+.trophy{min-height:150px;font-size:72px}
+.stats,.cats{grid-template-columns:repeat(2,1fr)}
+.results{grid-template-columns:1fr}
+.top{align-items:flex-start;flex-direction:column}
+nav{gap:13px}
+}
 </style>
 </head>
+
 <body>
 <div class="wrap">
+
 <header class="top">
-  <div class="brand"><div class="crest">♛</div><div>COPA <span style="color:var(--gold)">ÁNGELES</span><div style="font-size:10px;color:var(--muted);letter-spacing:3px">2027 · PRIMERA EDICIÓN</div></div></div>
-  <nav><a href="#inicio">Inicio</a><a href="#categorias">Categorías</a><a href="#resultados">Resultados</a><a href="#noticias">Noticias</a></nav>
+  <div class="brand">
+    <div class="crest">♛</div>
+    <div>
+      COPA <span style="color:var(--gold)">ÁNGELES</span>
+      <div style="font-size:10px;color:var(--muted);letter-spacing:3px">2027 · PRIMERA EDICIÓN</div>
+    </div>
+  </div>
+  <nav>
+    <a href="#inicio">Inicio</a>
+    <a href="#categorias">Categorías</a>
+    <a href="#resultados">Resultados</a>
+    <a href="#noticias">Noticias</a>
+  </nav>
 </header>
+
 <main>
+
 <section class="hero" id="inicio">
- <div><div class="kicker">CHINÚ · CÓRDOBA · COLOMBIA</div><h1>EL CAMINO<br>A LA <span>GLORIA</span></h1><p>Bienvenidos al portal oficial de COPA ÁNGELES 2027. Aquí encontrarás las novedades del campeonato, categorías, resultados y toda la emoción del fútbol formativo.</p><a class="cta" href="#categorias">Conoce el campeonato</a></div>
+ <div>
+  <div class="kicker">CHINÚ · CÓRDOBA · COLOMBIA</div>
+  <h1>EL CAMINO<br>A LA <span>GLORIA</span></h1>
+  <p>Bienvenidos al portal oficial de COPA ÁNGELES 2027. Aquí encontrarás las novedades del campeonato, categorías, resultados y toda la emoción del fútbol formativo.</p>
+  <a class="cta" href="#categorias">Conoce el campeonato</a>
+ </div>
  <div class="trophy" aria-label="Trofeo">🏆</div>
 </section>
+
 <div class="stats">
- <div class="stat"><b>32</b><small>Equipos previstos</small></div><div class="stat"><b>4</b><small>Categorías</small></div><div class="stat"><b>2027</b><small>Primera edición</small></div><div class="stat"><b>Chinú</b><small>Córdoba</small></div>
+ <div class="stat"><b>32</b><small>Equipos previstos</small></div>
+ <div class="stat"><b>4</b><small>Categorías</small></div>
+ <div class="stat"><b>2027</b><small>Primera edición</small></div>
+ <div class="stat"><b>Chinú</b><small>Córdoba</small></div>
 </div>
-<section id="categorias"><h2>Categorías participantes</h2><p class="sub">Cuatro categorías para vivir la pasión del fútbol.</p><div class="cats">
- <div class="card"><div class="cat">2016</div><small>Ocho equipos previstos</small></div><div class="card"><div class="cat">2014</div><small>Ocho equipos previstos</small></div><div class="card"><div class="cat">2012</div><small>Ocho equipos previstos</small></div><div class="card"><div class="cat">2010</div><small>Ocho equipos previstos</small></div>
-</div></section>
-<section id="resultados"><h2>Resultados del campeonato</h2><p class="sub">Los marcadores oficiales se publicarán cuando comience la competencia.</p><div class="results">
- <div class="card"><div class="match"><span class="team">Equipo local</span><span class="score">— : —</span><span class="team">Visitante</span></div><div class="tag">CATEGORÍA · FECHA POR ANUNCIAR</div></div>
- <div class="card"><div class="match"><span class="team">Equipo local</span><span class="score">— : —</span><span class="team">Visitante</span></div><div class="tag">CATEGORÍA · FECHA POR ANUNCIAR</div></div>
-</div></section>
-<section id="noticias"><h2>Noticias y novedades</h2><div class="notice"><b style="color:var(--gold)">Muy pronto</b><br>Publicaremos más información sobre inscripciones, programación y novedades de COPA ÁNGELES 2027.</div></section>
+
+<section id="categorias">
+ <h2>Categorías participantes</h2>
+ <p class="sub">Cuatro categorías para vivir la pasión del fútbol.</p>
+ <div class="cats">
+  <div class="card"><div class="cat">2016</div><small>Ocho equipos previstos</small></div>
+  <div class="card"><div class="cat">2014</div><small>Ocho equipos previstos</small></div>
+  <div class="card"><div class="cat">2012</div><small>Ocho equipos previstos</small></div>
+  <div class="card"><div class="cat">2010</div><small>Ocho equipos previstos</small></div>
+ </div>
+</section>
+
+<section id="resultados">
+ <h2>Resultados del campeonato</h2>
+ <p class="sub">Los marcadores oficiales se publicarán cuando comience la competencia.</p>
+ <div class="results">
+  <div class="card">
+   <div class="match">
+    <span class="team">Equipo local</span>
+    <span class="score">— : —</span>
+    <span class="team">Visitante</span>
+   </div>
+   <div class="tag">CATEGORÍA · FECHA POR ANUNCIAR</div>
+  </div>
+  <div class="card">
+   <div class="match">
+    <span class="team">Equipo local</span>
+    <span class="score">— : —</span>
+    <span class="team">Visitante</span>
+   </div>
+   <div class="tag">CATEGORÍA · FECHA POR ANUNCIAR</div>
+  </div>
+ </div>
+</section>
+
+<section id="noticias">
+ <h2>Noticias y novedades</h2>
+ <div class="notice">
+  <b style="color:var(--gold)">Muy pronto</b><br>
+  Publicaremos más información sobre inscripciones, programación y novedades de COPA ÁNGELES 2027.
+ </div>
+</section>
+
 </main>
-<footer>© 2027 COPA ÁNGELES · Organiza Escuela Ángeles del Deporte · Chinú, Córdoba.</footer>
+
+<footer>
+© 2027 COPA ÁNGELES · Organiza Escuela Ángeles del Deporte · Chinú, Córdoba.
+</footer>
+
 </div>
-</body></html>
+
+<!-- SUPABASE: CONEXIÓN DEL PROYECTO -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://aolfniosatftgedybfcn.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+"sb_publishable_jQJZ9CzilxypNeHw03fguA_Dofo6NlC";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+// Cliente disponible para las futuras funciones de la web.
+window.supabaseClient = supabaseClient;
+
+console.log("COPA ÁNGELES 2027: cliente Supabase inicializado.");
+</script>
+
+</body>
+</html>
