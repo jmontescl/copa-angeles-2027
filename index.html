@@ -1,52 +1,134 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07130f">
 <title>COPA ÁNGELES 2027</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#07130f;--panel:#10231b;--gold:#d8b45a;--muted:#a8b7ae;--line:#294237}
+:root {
+ --bg:#07130f;
+ --panel:#10231b;
+ --gold:#d8b45a;
+ --muted:#a8b7ae;
+ --line:#294237;
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 80% 0,#183a2b 0,transparent 34%),var(--bg);color:#f5f7f5;font-family:Arial,Helvetica,sans-serif}
-.wrap{max-width:1120px;margin:auto;padding:22px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:10px 0 18px}
-.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:1px}
-.crest{width:48px;height:48px;border:2px solid var(--gold);border-radius:14px;display:grid;place-items:center;color:var(--gold);font-size:25px}
-nav{display:flex;gap:18px;flex-wrap:wrap}
-a{color:#e9d49a;text-decoration:none;font-size:14px}
-.hero{padding:64px 0 48px;display:grid;grid-template-columns:1.3fr .7fr;gap:28px;align-items:center}
-.kicker{color:var(--gold);font-weight:bold;letter-spacing:3px;font-size:12px}
-.hero h1{font-size:clamp(42px,7vw,76px);line-height:.98;margin:14px 0}
-.hero h1 span{color:var(--gold)}
-.hero p{color:var(--muted);line-height:1.7;max-width:580px}
-.cta{display:inline-block;margin-top:14px;background:var(--gold);color:#10160f;padding:13px 20px;border-radius:9px;font-weight:800}
-.trophy{min-height:245px;border:1px solid #6e5b2e;border-radius:22px;background:linear-gradient(145deg,#183b2c,#0c1913);display:grid;place-items:center;font-size:100px;box-shadow:0 20px 55px #0006}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 42px}
-.stat,.card{background:linear-gradient(145deg,#12271e,#0c1b14);border:1px solid var(--line);border-radius:15px;padding:19px}
-.stat b{display:block;color:var(--gold);font-size:27px;margin-bottom:5px}
-.stat small{color:var(--muted)}
-section{margin:42px 0}
-h2{font-size:25px;margin:0 0 16px}
-.sub{color:var(--muted);margin-top:-7px}
-.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.cat{font-size:24px;font-weight:900;color:var(--gold)}
-.results{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.match{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.team{font-weight:bold}
-.score{font-size:28px;font-weight:900;color:var(--gold);white-space:nowrap}
-.tag{font-size:11px;color:var(--muted);margin-top:7px}
-.notice{border-left:3px solid var(--gold);padding:14px 18px;background:#10231b;border-radius:0 10px 10px 0;color:var(--muted)}
-footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:13px}
+body{
+ margin:0;
+ background:var(--bg);
+ color:white;
+ font-family:Arial,sans-serif;
+}
+.wrap{max-width:1150px;margin:auto;padding:20px}
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:15px;
+ border-bottom:1px solid var(--line);
+ padding-bottom:20px;
+}
+.brand{font-size:23px;font-weight:bold}
+.brand span{color:var(--gold)}
+nav{display:flex;gap:15px;flex-wrap:wrap}
+a{color:var(--gold);text-decoration:none}
+.hero{
+ padding:55px 0;
+ display:grid;
+ grid-template-columns:1.3fr .7fr;
+ gap:25px;
+ align-items:center;
+}
+h1{font-size:clamp(38px,7vw,70px);margin:12px 0}
+h1 span{color:var(--gold)}
+p{color:var(--muted);line-height:1.6}
+.trophy{
+ background:linear-gradient(145deg,#183b2c,#0c1913);
+ border:1px solid var(--gold);
+ border-radius:20px;
+ min-height:210px;
+ display:grid;
+ place-items:center;
+ font-size:100px;
+}
+section{margin:40px 0}
+h2{color:var(--gold)}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:12px;
+}
+.card{
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:13px;
+ padding:17px;
+ overflow-wrap:anywhere;
+}
+.card b{color:var(--gold)}
+.results{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+}
+.match{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+}
+.score{font-size:25px;color:var(--gold);font-weight:bold}
+small{color:var(--muted)}
+table{
+ width:100%;
+ border-collapse:collapse;
+ min-width:600px;
+}
+th,td{
+ padding:12px;
+ border-bottom:1px solid var(--line);
+ text-align:center;
+}
+th{color:var(--gold)}
+.table-wrap{overflow-x:auto}
+button{
+ background:var(--gold);
+ color:#07130f;
+ border:0;
+ padding:11px 17px;
+ border-radius:8px;
+ font-weight:bold;
+ cursor:pointer;
+}
+input,select{
+ background:#07130f;
+ border:1px solid var(--line);
+ color:white;
+ padding:12px;
+ border-radius:7px;
+ width:100%;
+ margin:6px 0;
+}
+.admin{max-width:450px}
+.status{color:var(--muted);font-size:13px}
+footer{
+ border-top:1px solid var(--line);
+ padding:25px 0;
+ color:var(--muted);
+}
 @media(max-width:700px){
-.hero{grid-template-columns:1fr;padding:42px 0 30px}
-.trophy{min-height:150px;font-size:72px}
-.stats,.cats{grid-template-columns:repeat(2,1fr)}
-.results{grid-template-columns:1fr}
-.top{align-items:flex-start;flex-direction:column}
-nav{gap:13px}
+ .hero{grid-template-columns:1fr}
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .results{grid-template-columns:1fr}
+ header{align-items:flex-start}
+ nav{gap:12px}
+ .trophy{min-height:140px;font-size:70px}
 }
 </style>
 </head>
@@ -54,110 +136,406 @@ nav{gap:13px}
 <body>
 <div class="wrap">
 
-<header class="top">
-  <div class="brand">
-    <div class="crest">♛</div>
-    <div>
-      COPA <span style="color:var(--gold)">ÁNGELES</span>
-      <div style="font-size:10px;color:var(--muted);letter-spacing:3px">2027 · PRIMERA EDICIÓN</div>
-    </div>
-  </div>
-  <nav>
-    <a href="#inicio">Inicio</a>
-    <a href="#categorias">Categorías</a>
-    <a href="#resultados">Resultados</a>
-    <a href="#noticias">Noticias</a>
-  </nav>
+<header>
+ <div class="brand">♛ COPA <span>ÁNGELES 2027</span></div>
+ <nav>
+  <a href="#inicio">Inicio</a>
+  <a href="#equipos">Equipos</a>
+  <a href="#partidos">Partidos</a>
+  <a href="#posiciones">Posiciones</a>
+  <a href="#admin">Administración</a>
+ </nav>
 </header>
 
 <main>
 
 <section class="hero" id="inicio">
  <div>
-  <div class="kicker">CHINÚ · CÓRDOBA · COLOMBIA</div>
+  <small>CHINÚ · CÓRDOBA · COLOMBIA</small>
   <h1>EL CAMINO<br>A LA <span>GLORIA</span></h1>
-  <p>Bienvenidos al portal oficial de COPA ÁNGELES 2027. Aquí encontrarás las novedades del campeonato, categorías, resultados y toda la emoción del fútbol formativo.</p>
-  <a class="cta" href="#categorias">Conoce el campeonato</a>
+  <p>
+   Bienvenidos al portal oficial de COPA ÁNGELES 2027.
+   Consulta equipos, resultados, goleadores y tablas
+   de posiciones de nuestro campeonato.
+  </p>
+  <a href="#partidos"><button>Ver campeonato</button></a>
  </div>
- <div class="trophy" aria-label="Trofeo">🏆</div>
+ <div class="trophy">🏆</div>
 </section>
 
-<div class="stats">
- <div class="stat"><b>32</b><small>Equipos previstos</small></div>
- <div class="stat"><b>4</b><small>Categorías</small></div>
- <div class="stat"><b>2027</b><small>Primera edición</small></div>
- <div class="stat"><b>Chinú</b><small>Córdoba</small></div>
-</div>
-
-<section id="categorias">
- <h2>Categorías participantes</h2>
- <p class="sub">Cuatro categorías para vivir la pasión del fútbol.</p>
- <div class="cats">
-  <div class="card"><div class="cat">2016</div><small>Ocho equipos previstos</small></div>
-  <div class="card"><div class="cat">2014</div><small>Ocho equipos previstos</small></div>
-  <div class="card"><div class="cat">2012</div><small>Ocho equipos previstos</small></div>
-  <div class="card"><div class="cat">2010</div><small>Ocho equipos previstos</small></div>
+<section>
+ <div class="grid">
+  <div class="card"><b id="totalEquipos">0</b><br><small>Equipos</small></div>
+  <div class="card"><b>4</b><br><small>Categorías</small></div>
+  <div class="card"><b id="totalPartidos">0</b><br><small>Partidos</small></div>
+  <div class="card"><b>2027</b><br><small>Campeonato</small></div>
  </div>
 </section>
 
-<section id="resultados">
- <h2>Resultados del campeonato</h2>
- <p class="sub">Los marcadores oficiales se publicarán cuando comience la competencia.</p>
- <div class="results">
-  <div class="card">
-   <div class="match">
-    <span class="team">Equipo local</span>
-    <span class="score">— : —</span>
-    <span class="team">Visitante</span>
-   </div>
-   <div class="tag">CATEGORÍA · FECHA POR ANUNCIAR</div>
-  </div>
-  <div class="card">
-   <div class="match">
-    <span class="team">Equipo local</span>
-    <span class="score">— : —</span>
-    <span class="team">Visitante</span>
-   </div>
-   <div class="tag">CATEGORÍA · FECHA POR ANUNCIAR</div>
-  </div>
+<section>
+ <h2>Categorías</h2>
+ <div class="grid">
+  <div class="card"><h2>2010</h2>Juvenil</div>
+  <div class="card"><h2>2012</h2>Infantil</div>
+  <div class="card"><h2>2014</h2>Infantil</div>
+  <div class="card"><h2>2016</h2>Infantil</div>
  </div>
 </section>
 
-<section id="noticias">
- <h2>Noticias y novedades</h2>
- <div class="notice">
-  <b style="color:var(--gold)">Muy pronto</b><br>
-  Publicaremos más información sobre inscripciones, programación y novedades de COPA ÁNGELES 2027.
+<section id="equipos">
+ <h2>Equipos participantes</h2>
+ <div class="grid" id="listaEquipos">
+  <div class="card">Cargando equipos...</div>
+ </div>
+</section>
+
+<section id="partidos">
+ <h2>Calendario y resultados</h2>
+ <div class="results" id="listaPartidos">
+  <div class="card">Cargando partidos...</div>
+ </div>
+</section>
+
+<section id="posiciones">
+ <h2>Tabla de posiciones</h2>
+ <label>Categoría</label>
+ <select id="filtroCategoria" onchange="mostrarPosiciones()">
+  <option value="">Todas las categorías</option>
+  <option value="2010">2010</option>
+  <option value="2012">2012</option>
+  <option value="2014">2014</option>
+  <option value="2016">2016</option>
+ </select>
+
+ <div class="table-wrap">
+ <table>
+  <thead>
+   <tr>
+    <th>Pos.</th>
+    <th>Equipo</th>
+    <th>PJ</th>
+    <th>PG</th>
+    <th>PE</th>
+    <th>PP</th>
+    <th>GF</th>
+    <th>GC</th>
+    <th>DG</th>
+    <th>PTS</th>
+   </tr>
+  </thead>
+  <tbody id="tablaPosiciones">
+   <tr><td colspan="10">Cargando posiciones...</td></tr>
+  </tbody>
+ </table>
+ </div>
+</section>
+
+<section id="admin">
+ <h2>Administración</h2>
+ <div class="card admin">
+  <h3>Acceso de administrador</h3>
+  <input id="correoAdmin" type="email" placeholder="Correo electrónico">
+  <input id="claveAdmin" type="password" placeholder="Contraseña">
+  <button onclick="iniciarSesion()">Ingresar</button>
+  <button onclick="cerrarSesion()">Cerrar sesión</button>
+  <p id="estadoAdmin" class="status">Sesión no iniciada</p>
  </div>
 </section>
 
 </main>
 
 <footer>
-© 2027 COPA ÁNGELES · Organiza Escuela Ángeles del Deporte · Chinú, Córdoba.
+ © 2027 COPA ÁNGELES · Escuela Ángeles del Deporte
+ · Chinú, Córdoba, Colombia.
+ <p id="estadoConexion">Conectando con Supabase...</p>
 </footer>
 
 </div>
 
-<!-- SUPABASE: CONEXIÓN DEL PROYECTO -->
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-const SUPABASE_URL = "https://aolfniosatftgedybfcn.supabase.co";
+// ======================================
+// CONEXIÓN ORIGINAL CON SUPABASE
+// ======================================
+
+const SUPABASE_URL =
+"https://aolfniosatftgedybfcn.supabase.co";
 
 const SUPABASE_PUBLISHABLE_KEY =
 "sb_publishable_jQJZ9CzilxypNeHw03fguA_Dofo6NlC";
 
 const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
+ SUPABASE_URL,
+ SUPABASE_PUBLISHABLE_KEY
 );
 
-// Cliente disponible para las futuras funciones de la web.
 window.supabaseClient = supabaseClient;
 
-console.log("COPA ÁNGELES 2027: cliente Supabase inicializado.");
+// ======================================
+// VARIABLES
+// ======================================
+
+let equipos = [];
+let partidos = [];
+let posiciones = [];
+
+// ======================================
+// FUNCIONES GENERALES
+// ======================================
+
+function escapar(valor){
+ return String(valor ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[c]);
+}
+
+function campo(obj, nombres, defecto=""){
+ for(const nombre of nombres){
+  if(obj && obj[nombre] !== undefined && obj[nombre] !== null){
+   return obj[nombre];
+  }
+ }
+ return defecto;
+}
+
+function nombreEquipo(id){
+ const equipo = equipos.find(e => String(e.id) === String(id));
+ return equipo ? campo(equipo,["nombre","name"],"Equipo") : "Equipo";
+}
+
+function categoriaDe(obj){
+ return String(campo(obj,["categoria","category","anio","año"],""));
+}
+
+// ======================================
+// CARGAR EQUIPOS
+// ======================================
+
+async function cargarEquipos(){
+
+ const {data,error} = await supabaseClient
+  .from("equipos")
+  .select("*");
+
+ if(error){
+  console.error("Error equipos:",error);
+  document.getElementById("listaEquipos").innerHTML =
+   '<div class="card">No se pudieron cargar los equipos.</div>';
+  return;
+ }
+
+ equipos = data || [];
+
+ document.getElementById("totalEquipos").textContent =
+  equipos.length;
+
+ document.getElementById("listaEquipos").innerHTML =
+  equipos.length ? equipos.map(e => {
+   const nombre = campo(e,["nombre","name"],"Equipo");
+   const escudo = campo(e,["escudo","logo","imagen"],"");
+
+   return `
+    <div class="card">
+     ${escudo ? `<img src="${escapar(escudo)}" alt="Escudo"
+       style="width:65px;height:65px;object-fit:contain">` : "⚽"}
+     <h3>${escapar(nombre)}</h3>
+     <small>Categoría: ${escapar(categoriaDe(e)||"No especificada")}</small>
+    </div>`;
+  }).join("") :
+  '<div class="card">Aún no hay equipos registrados.</div>';
+}
+
+// ======================================
+// CARGAR PARTIDOS
+// ======================================
+
+async function cargarPartidos(){
+
+ const {data,error} = await supabaseClient
+  .from("partidos")
+  .select("*")
+  .order("fecha",{ascending:true});
+
+ if(error){
+  console.error("Error partidos:",error);
+  document.getElementById("listaPartidos").innerHTML =
+   '<div class="card">No se pudieron cargar los partidos.</div>';
+  return;
+ }
+
+ partidos = data || [];
+
+ document.getElementById("totalPartidos").textContent =
+  partidos.length;
+
+ document.getElementById("listaPartidos").innerHTML =
+  partidos.length ? partidos.map(p => {
+
+   const local = campo(p,
+    ["equipo_local_nombre","local","equipo_local"],
+    nombreEquipo(campo(p,["equipo_local_id","local_id"]))
+   );
+
+   const visitante = campo(p,
+    ["equipo_visitante_nombre","visitante","equipo_visitante"],
+    nombreEquipo(campo(p,["equipo_visitante_id","visitante_id"]))
+   );
+
+   const gl = campo(p,["goles_local","marcador_local","gol_local"]);
+   const gv = campo(p,["goles_visitante","marcador_visitante","gol_visitante"]);
+
+   const marcador =
+    gl !== "" && gl !== null && gl !== undefined &&
+    gv !== "" && gv !== null && gv !== undefined
+    ? `${escapar(gl)} : ${escapar(gv)}`
+    : "— : —";
+
+   return `
+    <div class="card">
+     <div class="match">
+      <strong>${escapar(local)}</strong>
+      <span class="score">${marcador}</span>
+      <strong>${escapar(visitante)}</strong>
+     </div>
+     <p>
+      ${escapar(categoriaDe(p))}
+      · ${escapar(campo(p,["fecha"],"Fecha pendiente"))}
+     </p>
+     <small>Estado: ${escapar(campo(p,["estado","status"],"Programado"))}</small>
+    </div>`;
+  }).join("") :
+  '<div class="card">Todavía no hay partidos programados.</div>';
+}
+
+// ======================================
+// CARGAR TABLA DE POSICIONES
+// ======================================
+
+async function cargarPosiciones(){
+
+ const {data,error} = await supabaseClient
+  .from("tabla_posiciones")
+  .select("*");
+
+ if(error){
+  console.error("Error posiciones:",error);
+  document.getElementById("tablaPosiciones").innerHTML =
+   '<tr><td colspan="10">No se pudo cargar la tabla.</td></tr>';
+  return;
+ }
+
+ posiciones = data || [];
+ mostrarPosiciones();
+}
+
+function mostrarPosiciones(){
+
+ const filtro = document.getElementById("filtroCategoria").value;
+
+ let datos = posiciones.filter(p => {
+  return !filtro || categoriaDe(p) === filtro;
+ });
+
+ datos.sort((a,b) =>
+  Number(campo(b,["puntos","pts"],0)) -
+  Number(campo(a,["puntos","pts"],0)) ||
+  Number(campo(b,["diferencia_goles","dg"],0)) -
+  Number(campo(a,["diferencia_goles","dg"],0))
+ );
+
+ document.getElementById("tablaPosiciones").innerHTML =
+  datos.length ? datos.map((p,i) => `
+   <tr>
+    <td>${i+1}</td>
+    <td>${escapar(campo(p,["equipo_nombre","nombre_equipo","equipo"],nombreEquipo(campo(p,["equipo_id"]))))}</td>
+    <td>${escapar(campo(p,["partidos_jugados","pj"],0))}</td>
+    <td>${escapar(campo(p,["ganados","pg"],0))}</td>
+    <td>${escapar(campo(p,["empatados","pe"],0))}</td>
+    <td>${escapar(campo(p,["perdidos","pp"],0))}</td>
+    <td>${escapar(campo(p,["goles_favor","goles_a_favor","gf"],0))}</td>
+    <td>${escapar(campo(p,["goles_contra","goles_en_contra","gc"],0))}</td>
+    <td>${escapar(campo(p,["diferencia_goles","dg"],0))}</td>
+    <td><strong>${escapar(campo(p,["puntos","pts"],0))}</strong></td>
+   </tr>
+  `).join("") :
+  '<tr><td colspan="10">No hay posiciones registradas.</td></tr>';
+}
+
+// ======================================
+// AUTENTICACIÓN ADMINISTRATIVA
+// ======================================
+
+async function iniciarSesion(){
+
+ const email = document.getElementById("correoAdmin").value.trim();
+ const password = document.getElementById("claveAdmin").value;
+
+ if(!email || !password){
+  alert("Escribe el correo y la contraseña.");
+  return;
+ }
+
+ const {data,error} = await supabaseClient.auth.signInWithPassword({
+  email,
+  password
+ });
+
+ if(error){
+  document.getElementById("estadoAdmin").textContent =
+   "Error: " + error.message;
+  return;
+ }
+
+ document.getElementById("estadoAdmin").textContent =
+  "Sesión iniciada: " + data.user.email;
+}
+
+async function cerrarSesion(){
+
+ const {error} = await supabaseClient.auth.signOut();
+
+ document.getElementById("estadoAdmin").textContent =
+  error ? error.message : "Sesión cerrada.";
+}
+
+// ======================================
+// INICIALIZAR
+// ======================================
+
+async function iniciar(){
+
+ const estado = document.getElementById("estadoConexion");
+
+ const {error} = await supabaseClient.auth.getSession();
+
+ estado.textContent = error
+  ? "Error de conexión con Supabase."
+  : "Conexión con Supabase inicializada.";
+
+ await cargarEquipos();
+ await cargarPartidos();
+ await cargarPosiciones();
+
+ const {data:{session}} = await supabaseClient.auth.getSession();
+
+ if(session){
+  document.getElementById("estadoAdmin").textContent =
+   "Sesión iniciada: " + session.user.email;
+ }
+}
+
+iniciar();
+
+// Actualizar información pública periódicamente.
+setInterval(async()=>{
+ await cargarEquipos();
+ await cargarPartidos();
+ await cargarPosiciones();
+},30000);
+
 </script>
 
 </body>
