@@ -696,4 +696,223 @@ if(local===visitante)return alert("Los equipos deben ser diferentes.");
 
 const equipo=equipos.find(e=>String(e.id)===String(local));
 
-cons
+
+const equipoLocal = equipos.find(e => String(e.id) === String(local));
+const equipoVisitante = equipos.find(e => String(e.id) === String(visitante));
+
+if (
+  equipoLocal &&
+  equipoVisitante &&
+  String(categoria(equipoLocal)) !== String(categoria(equipoVisitante))
+) {
+  return alert("Los equipos deben pertenecer a la misma categoría.");
+}
+
+const { error } = await db.from("partidos").insert({
+  equipo_local_id: Number(local),
+  equipo_visitante_id: Number(visitante),
+  fecha: $('parFecha').value
+    ? new Date($('parFecha').value).toISOString()
+    : null,
+  cancha: $('parCancha').value.trim() || null,
+  estado: $('parEstado').value,
+  goles_local: null,
+  goles_visitante: null
+});
+
+if (error) return avisar(error);
+
+$('parCancha').value = "";
+$('parFecha').value = "";
+
+await cargarTodo();
+alert("Partido programado correctamente.");
+}
+
+// ============================================
+// GUARDAR RESULTADO
+// ============================================
+
+async function guardarResultado() {
+  const partidoId = $('resultadoPartido').value;
+  const local = $('golLocal').value;
+  const visitante = $('golVisitante').value;
+
+  if (!partidoId || local === "" || visitante === "") {
+    return alert("Selecciona el partido y escribe ambos resultados.");
+  }
+
+  const golesLocal = Number(local);
+  const golesVisitante = Number(visitante);
+
+  if (
+    !Number.isInteger(golesLocal) ||
+    !Number.isInteger(golesVisitante) ||
+    golesLocal < 0 ||
+    golesVisitante < 0
+  ) {
+    return alert("Los goles deben ser números enteros iguales o mayores a cero.");
+  }
+
+  const { error } = await db.from("partidos")
+    .update({
+      goles_local: golesLocal,
+      goles_visitante: golesVisitante,
+      estado: "Finalizado"
+    })
+    .eq("id", partidoId);
+
+  if (error) return avisar(error);
+
+  $('golLocal').value = "";
+  $('golVisitante').value = "";
+
+  await cargarTodo();
+  alert("Resultado actualizado correctamente.");
+}
+
+// ============================================
+// REGISTRAR GOLES DE JUGADORES
+// ============================================
+
+async function guardarGoles() {
+  const jugadorId = $('golJugador').value;
+  const partidoId = $('golPartido').value;
+  const cantidad = Number($('cantidadGoles').value);
+
+  if (!jugadorId || !partidoId) {
+    return alert("Selecciona un jugador y un partido.");
+  }
+
+  if (!Number.isInteger(cantidad) || cantidad < 1) {
+    return alert("La cantidad de goles debe ser al menos 1.");
+  }
+
+  const jugador = jugadores.find(
+    j => String(j.id) === String(jugadorId)
+  );
+
+  const partido = partidos.find(
+    p => String(p.id) === String(partidoId)
+  );
+
+  if (!jugador || !partido) {
+    return alert("No se encontró el jugador o el partido.");
+  }
+
+  if (
+    String(jugador.equipo_id) !== String(partido.equipo_local_id) &&
+    String(jugador.equipo_id) !== String(partido.equipo_visitante_id)
+  ) {
+    return alert("El jugador no pertenece a ninguno de los equipos del partido.");
+  }
+
+  if (partido.estado !== "Finalizado") {
+    return alert("Primero debes finalizar el partido.");
+  }
+
+  const { error } = await db.from("goleadores").insert({
+    jugador_id: Number(jugadorId),
+    partido_id: Number(partidoId),
+    goles: cantidad
+  });
+
+  if (error) return avisar(error);
+
+  $('cantidadGoles').value = 1;
+
+  await cargarTodo();
+  alert("Goles registrados correctamente.");
+}
+
+// ============================================
+// ELIMINAR REGISTROS
+// ============================================
+
+async function eliminar(tabla, id) {
+  const permitidas = [
+    "escuelas",
+    "equipos",
+    "jugadores",
+    "partidos"
+  ];
+
+  if (!permitidas.includes(tabla)) {
+    return alert("Tabla no permitida.");
+  }
+
+  if (!sesion) {
+    return alert("Debes iniciar sesión como administrador.");
+  }
+
+  if (!confirm("¿Estás seguro de eliminar este registro?")) {
+    return;
+  }
+
+  const { error } = await db
+    .from(tabla)
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    return avisar(error);
+  }
+
+  await cargarTodo();
+  alert("Registro eliminado correctamente.");
+}
+
+// ============================================
+// RESTAURAR SESIÓN Y ARRANCAR APLICACIÓN
+// ============================================
+
+async function comprobarSesion() {
+  try {
+    const { data, error } = await db.auth.getSession();
+
+    if (error) throw error;
+
+    sesion = data.session;
+
+    if (sesion) {
+      mostrarPanel();
+    }
+  } catch (error) {
+    console.error("Error de sesión:", error);
+    $('estadoAdmin').textContent = error.message;
+  }
+}
+
+db.auth.onAuthStateChange((event, session) => {
+  sesion = session;
+
+  if (session) {
+    mostrarPanel();
+  } else {
+    $('loginPanel').style.display = "block";
+    $('adminPanel').classList.remove("active");
+  }
+});
+
+// ============================================
+// INICIAR
+// ============================================
+
+async function iniciarAplicacion() {
+  $('estadoConexion').textContent = "Conectando con Supabase...";
+
+  try {
+    await comprobarSesion();
+    await cargarTodo();
+  } catch (error) {
+    console.error(error);
+    $('estadoConexion').textContent =
+      "Error: " + error.message;
+  }
+}
+
+iniciarAplicacion();
+
+</script>
+</body>
+</html>
