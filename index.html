@@ -4,27 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>COPA ÁNGELES 2027</title>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="css/styles.css">
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
+
 <header>
   <div class="nav">
     <div class="brand">
       <div class="logo">⚽</div>
-      <div><h2>COPA ÁNGELES</h2><small>TORNEO 2027</small></div>
+      <div>
+        <h2>COPA ÁNGELES</h2>
+        <small>TORNEO 2027</small>
+      </div>
     </div>
+
     <nav>
-      <a href="#inicio">Inicio</a><a href="#escuelas">Escuelas</a>
-      <a href="#equipos">Equipos</a><a href="#jugadores">Jugadores</a>
-      <a href="#partidos">Partidos</a><a href="#posiciones">Posiciones</a>
-      <a href="#goleadores">Goleadores</a><a class="admin-link" href="#administracion">Administración</a>
+      <a href="#inicio">Inicio</a>
+      <a href="#escuelas">Escuelas</a>
+      <a href="#equipos">Equipos</a>
+      <a href="#jugadores">Jugadores</a>
+      <a href="#partidos">Partidos</a>
+      <a href="#posiciones">Posiciones</a>
+      <a href="#goleadores">Goleadores</a>
+      <a class="admin-link" href="#administracion">Administración</a>
     </nav>
   </div>
 </header>
 
 <main class="container">
+
   <section class="hero" id="inicio">
     <div class="hero-content">
       <div class="hero-tag">TEMPORADA OFICIAL · 2027</div>
@@ -35,136 +46,371 @@
   </section>
 
   <section class="stats">
-    <div class="stat"><strong id="totalEscuelas">0</strong><span>Escuelas identificadas</span></div>
-    <div class="stat"><strong id="totalEquipos">0</strong><span>Equipos inscritos</span></div>
-    <div class="stat"><strong id="totalJugadores">0</strong><span>Jugadores registrados</span></div>
-    <div class="stat"><strong id="totalPartidos">0</strong><span>Partidos programados</span></div>
+    <div class="stat">
+      <strong id="totalEscuelas">0</strong>
+      <span>Escuelas identificadas</span>
+    </div>
+    <div class="stat">
+      <strong id="totalEquipos">0</strong>
+      <span>Equipos inscritos</span>
+    </div>
+    <div class="stat">
+      <strong id="totalJugadores">0</strong>
+      <span>Jugadores registrados</span>
+    </div>
+    <div class="stat">
+      <strong id="totalPartidos">0</strong>
+      <span>Partidos programados</span>
+    </div>
   </section>
 
   <section class="section" id="partidos">
-    <div class="section-heading"><h2>Calendario de <span>partidos</span></h2><p>Consulta los encuentros de la Copa Ángeles 2027.</p></div>
-    <div id="listaPartidos"><div class="empty">Cargando partidos...</div></div>
+    <div class="section-heading">
+      <h2>Calendario de <span>partidos</span></h2>
+      <p>Consulta los encuentros de la Copa Ángeles 2027.</p>
+    </div>
+    <div id="listaPartidos">
+      <div class="empty">Cargando partidos...</div>
+    </div>
   </section>
 
   <section class="section" id="escuelas">
-    <div class="section-heading"><h2>Escuelas <span>participantes</span></h2><p>Grupos organizados usando el campo escuela_id de los equipos.</p></div>
-    <div class="grid" id="listaEscuelas"><div class="empty">Cargando escuelas...</div></div>
+    <div class="section-heading">
+      <h2>Escuelas <span>participantes</span></h2>
+      <p>Grupos organizados usando el campo escuela_id de los equipos.</p>
+    </div>
+    <div class="grid" id="listaEscuelas">
+      <div class="empty">Cargando escuelas...</div>
+    </div>
   </section>
 
   <section class="section" id="equipos">
-    <div class="section-heading"><h2>Nuestros <span>equipos</span></h2><p>Conoce los equipos inscritos por categoría.</p></div>
+    <div class="section-heading">
+      <h2>Nuestros <span>equipos</span></h2>
+      <p>Conoce los equipos inscritos por categoría.</p>
+    </div>
     <div class="grid" id="listaEquipos"></div>
   </section>
 
   <section class="section" id="jugadores">
-    <div class="section-heading"><h2>Jugadores <span>registrados</span></h2><p>Los protagonistas de esta temporada.</p></div>
+    <div class="section-heading">
+      <h2>Jugadores <span>registrados</span></h2>
+      <p>Los protagonistas de esta temporada.</p>
+    </div>
+
     <div class="panel">
       <select id="filtroJugadores">
-        <option value="">Todas las categorías</option><option>2010</option><option>2012</option><option>2014</option><option>2016</option>
+        <option value="">Todas las categorías</option>
+        <option>2010</option>
+        <option>2012</option>
+        <option>2014</option>
+        <option>2016</option>
       </select>
-      <div class="table-wrap"><table><thead><tr><th>Jugador</th><th>Equipo</th><th>Categoría</th><th>Dorsal</th></tr></thead>
-        <tbody id="tablaJugadores"><tr><td colspan="4">Cargando...</td></tr></tbody></table></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Jugador</th>
+              <th>Equipo</th>
+              <th>Categoría</th>
+              <th>Dorsal</th>
+            </tr>
+          </thead>
+          <tbody id="tablaJugadores">
+            <tr><td colspan="4">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
   <section class="section" id="posiciones">
-    <div class="section-heading"><h2>Tabla de <span>posiciones</span></h2><p>Clasificación general del campeonato.</p></div>
+    <div class="section-heading">
+      <h2>Tabla de <span>posiciones</span></h2>
+      <p>Clasificación general del campeonato.</p>
+    </div>
+
     <div class="panel">
       <select id="filtroPosiciones">
-        <option value="">Todas las categorías</option><option>2010</option><option>2012</option><option>2014</option><option>2016</option>
+        <option value="">Todas las categorías</option>
+        <option>2010</option>
+        <option>2012</option>
+        <option>2014</option>
+        <option>2016</option>
       </select>
-      <div class="table-wrap"><table><thead><tr><th>#</th><th>Equipo</th><th>Categoría</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DG</th><th>PTS</th></tr></thead>
-        <tbody id="tablaPosiciones"><tr><td colspan="11">Cargando...</td></tr></tbody></table></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Equipo</th>
+              <th>Categoría</th>
+              <th>PJ</th>
+              <th>PG</th>
+              <th>PE</th>
+              <th>PP</th>
+              <th>GF</th>
+              <th>GC</th>
+              <th>DG</th>
+              <th>PTS</th>
+            </tr>
+          </thead>
+          <tbody id="tablaPosiciones">
+            <tr><td colspan="11">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
   <section class="section" id="goleadores">
-    <div class="section-heading"><h2>Tabla de <span>goleadores</span></h2><p>Los jugadores que más veces han marcado.</p></div>
-    <div class="panel"><div class="table-wrap"><table><thead><tr><th>#</th><th>Jugador</th><th>Equipo</th><th>Categoría</th><th>Goles</th></tr></thead>
-      <tbody id="tablaGoleadores"><tr><td colspan="5">Cargando...</td></tr></tbody></table></div></div>
+    <div class="section-heading">
+      <h2>Tabla de <span>goleadores</span></h2>
+      <p>Los jugadores que más veces han marcado.</p>
+    </div>
+
+    <div class="panel">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Jugador</th>
+              <th>Equipo</th>
+              <th>Categoría</th>
+              <th>Goles</th>
+            </tr>
+          </thead>
+          <tbody id="tablaGoleadores">
+            <tr><td colspan="5">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </section>
 
   <section class="section" id="administracion">
-    <div class="section-heading"><h2>Panel de <span>administración</span></h2><p>Acceso exclusivo para el administrador del campeonato.</p></div>
+    <div class="section-heading">
+      <h2>Panel de <span>administración</span></h2>
+      <p>Acceso exclusivo para el administrador del campeonato.</p>
+    </div>
+
     <div class="panel login-box" id="loginPanel">
       <h3 class="gold-heading">🔐 Acceso administrador</h3>
-      <label>Correo electrónico</label><input type="email" id="adminEmail" placeholder="Correo del administrador">
-      <label>Contraseña</label><input type="password" id="adminPassword" placeholder="Contraseña">
-      <button class="btn btn-gold full-width" id="btnLogin">Iniciar sesión</button>
+
+      <label>Correo electrónico</label>
+      <input type="email" id="adminEmail" placeholder="Correo del administrador">
+
+      <label>Contraseña</label>
+      <input type="password" id="adminPassword" placeholder="Contraseña">
+
+      <button class="btn btn-gold full-width" id="btnLogin">
+        Iniciar sesión
+      </button>
+
       <p id="estadoAdmin" class="admin-message"></p>
     </div>
 
     <div class="admin" id="adminPanel">
-      <div class="admin-top"><h2>⚙️ Administración del torneo</h2><button class="btn btn-danger btn-small" id="btnLogout">Cerrar sesión</button></div>
+
+      <div class="admin-top">
+        <h2>⚙️ Administración del torneo</h2>
+        <button class="btn btn-danger btn-small" id="btnLogout">
+          Cerrar sesión
+        </button>
+      </div>
 
       <div class="admin-section">
         <h3>⚽ Registrar equipo</h3>
-        <p class="help-text">No se consulta ni se crea una tabla de escuelas. Escribe un escuela_id que ya exista y esté permitido por la relación de tu base de datos; déjalo vacío si el equipo no tiene escuela asignada.</p>
+        <p class="help-text">
+          Escribe un escuela_id existente y permitido por la relación de tu base de datos. Déjalo vacío si el equipo no tiene escuela asignada.
+        </p>
+
         <div class="form-grid">
-          <div><label>Nombre del equipo</label><input id="eqNombre"></div>
-          <div><label>Categoría</label><select id="eqCategoria"><option>2010</option><option>2012</option><option>2014</option><option>2016</option></select></div>
-          <div><label>escuela_id existente (opcional)</label><input type="number" min="1" id="eqEscuela" placeholder="Ej. 1"></div>
-          <div><label>URL del escudo</label><input id="eqEscudo" placeholder="https://..."></div>
+          <div>
+            <label>Nombre del equipo</label>
+            <input id="eqNombre">
+          </div>
+
+          <div>
+            <label>Categoría</label>
+            <select id="eqCategoria">
+              <option>2010</option>
+              <option>2012</option>
+              <option>2014</option>
+              <option>2016</option>
+            </select>
+          </div>
+
+          <div>
+            <label>escuela_id existente (opcional)</label>
+            <input type="number" min="1" id="eqEscuela" placeholder="Ej. 1">
+          </div>
+
+          <div>
+            <label>URL del escudo</label>
+            <input id="eqEscudo" placeholder="https://...">
+          </div>
         </div>
-        <button class="btn btn-gold" id="btnGuardarEquipo">Guardar equipo</button>
+
+        <button class="btn btn-gold" id="btnGuardarEquipo">
+          Guardar equipo
+        </button>
       </div>
 
       <div class="admin-section">
         <h3>👤 Registrar jugador</h3>
+
         <div class="form-grid">
-          <div><label>Nombre</label><input id="jugNombre"></div>
-          <div><label>Equipo</label><select id="jugEquipo"></select></div>
-          <div><label>Dorsal</label><input type="number" id="jugDorsal"></div>
-          <div><label>Fecha de nacimiento</label><input type="date" id="jugFecha"></div>
-          <div><label>URL de fotografía</label><input id="jugFoto"></div>
+          <div>
+            <label>Nombre</label>
+            <input id="jugNombre">
+          </div>
+
+          <div>
+            <label>Equipo</label>
+            <select id="jugEquipo"></select>
+          </div>
+
+          <div>
+            <label>Dorsal</label>
+            <input type="number" id="jugDorsal">
+          </div>
+
+          <div>
+            <label>Fecha de nacimiento</label>
+            <input type="date" id="jugFecha">
+          </div>
+
+          <div>
+            <label>URL de fotografía</label>
+            <input id="jugFoto">
+          </div>
         </div>
-        <button class="btn btn-gold" id="btnGuardarJugador">Guardar jugador</button>
+
+        <button class="btn btn-gold" id="btnGuardarJugador">
+          Guardar jugador
+        </button>
       </div>
 
       <div class="admin-section">
         <h3>📅 Programar partido</h3>
+
         <div class="form-grid">
-          <div><label>Equipo local</label><select id="parLocal"></select></div>
-          <div><label>Equipo visitante</label><select id="parVisitante"></select></div>
-          <div><label>Fecha y hora</label><input type="datetime-local" id="parFecha"></div>
-          <div><label>Cancha</label><input id="parCancha"></div>
+          <div>
+            <label>Equipo local</label>
+            <select id="parLocal"></select>
+          </div>
+
+          <div>
+            <label>Equipo visitante</label>
+            <select id="parVisitante"></select>
+          </div>
+
+          <div>
+            <label>Fecha y hora</label>
+            <input type="datetime-local" id="parFecha">
+          </div>
+
+          <div>
+            <label>Cancha</label>
+            <input id="parCancha">
+          </div>
         </div>
-        <button class="btn btn-gold" id="btnGuardarPartido">Programar partido</button>
+
+        <button class="btn btn-gold" id="btnGuardarPartido">
+          Programar partido
+        </button>
       </div>
 
       <div class="admin-section">
         <h3>🏆 Registrar resultado</h3>
+
         <div class="form-grid">
-          <div><label>Partido</label><select id="resPartido"></select></div>
-          <div><label>Goles local</label><input type="number" min="0" id="resLocal" value="0"></div>
-          <div><label>Goles visitante</label><input type="number" min="0" id="resVisitante" value="0"></div>
+          <div>
+            <label>Partido</label>
+            <select id="resPartido"></select>
+          </div>
+
+          <div>
+            <label>Goles local</label>
+            <input type="number" min="0" id="resLocal" value="0">
+          </div>
+
+          <div>
+            <label>Goles visitante</label>
+            <input type="number" min="0" id="resVisitante" value="0">
+          </div>
         </div>
-        <button class="btn btn-gold" id="btnGuardarResultado">Guardar resultado</button>
+
+        <button class="btn btn-gold" id="btnGuardarResultado">
+          Guardar resultado
+        </button>
       </div>
 
       <div class="admin-section">
         <h3>🥇 Registrar goleadores</h3>
+
         <div class="form-grid">
-          <div><label>Partido</label><select id="golPartido"></select></div>
-          <div><label>Jugador</label><select id="golJugador"></select></div>
-          <div><label>Cantidad de goles</label><input type="number" min="1" id="golCantidad" value="1"></div>
+          <div>
+            <label>Partido</label>
+            <select id="golPartido"></select>
+          </div>
+
+          <div>
+            <label>Jugador</label>
+            <select id="golJugador"></select>
+          </div>
+
+          <div>
+            <label>Cantidad de goles</label>
+            <input type="number" min="1" id="golCantidad" value="1">
+          </div>
         </div>
-        <button class="btn btn-gold" id="btnGuardarGoles">Guardar goleador</button>
+
+        <button class="btn btn-gold" id="btnGuardarGoles">
+          Guardar goleador
+        </button>
       </div>
 
       <div class="admin-section">
         <h3>🗑️ Eliminar registros</h3>
+
         <div class="form-grid">
-          <div><label>Tipo</label><select id="eliminarTipo"><option value="equipos">Equipo</option><option value="jugadores">Jugador</option><option value="partidos">Partido</option></select></div>
-          <div><label>Registro</label><select id="eliminarId"></select></div>
+          <div>
+            <label>Tipo</label>
+            <select id="eliminarTipo">
+              <option value="equipos">Equipo</option>
+              <option value="jugadores">Jugador</option>
+              <option value="partidos">Partido</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Registro</label>
+            <select id="eliminarId"></select>
+          </div>
         </div>
-        <button class="btn btn-danger" id="btnEliminar">Eliminar registro</button>
+
+        <button class="btn btn-danger" id="btnEliminar">
+          Eliminar registro
+        </button>
       </div>
+
     </div>
   </section>
+
 </main>
 
-<footer><strong>COPA ÁNGELES 2027</strong><p>Pasión por el fútbol · Formación · Disciplina · Talento</p><p>© 2027 Copa Ángeles. Todos los derechos reservados.</p></footer>
+<footer>
+  <strong>COPA ÁNGELES 2027</strong>
+  <p>Pasión por el fútbol · Formación · Disciplina · Talento</p>
+  <p>© 2027 Copa Ángeles. Todos los derechos reservados.</p>
+</footer>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 </body>
 </html>
