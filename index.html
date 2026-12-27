@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -101,10 +102,10 @@
     <div class="panel">
       <select id="filtroJugadores">
         <option value="">Todas las categorías</option>
-        <option>2010</option>
-        <option>2012</option>
-        <option>2014</option>
-        <option>2016</option>
+        <option value="2010">2010</option>
+        <option value="2012">2012</option>
+        <option value="2014">2014</option>
+        <option value="2016">2016</option>
       </select>
 
       <div class="table-wrap">
@@ -132,12 +133,13 @@
     </div>
 
     <div class="panel">
+      <label for="filtroPosiciones">Seleccionar categoría:</label>
       <select id="filtroPosiciones">
         <option value="">Todas las categorías</option>
-        <option>2010</option>
-        <option>2012</option>
-        <option>2014</option>
-        <option>2016</option>
+        <option value="2010">2010</option>
+        <option value="2012">2012</option>
+        <option value="2014">2014</option>
+        <option value="2016">2016</option>
       </select>
 
       <div class="table-wrap">
@@ -165,6 +167,7 @@
     </div>
   </section>
 
+  <!-- TABLA DE GOLEADORES CON FILTRO POR CATEGORIA -->
   <section class="section" id="goleadores">
     <div class="section-heading">
       <h2>Tabla de <span>goleadores</span></h2>
@@ -172,6 +175,19 @@
     </div>
 
     <div class="panel">
+
+      <label for="filtroGoleadores">
+        Seleccionar categoría de goleadores:
+      </label>
+
+      <select id="filtroGoleadores">
+        <option value="">Todas las categorías</option>
+        <option value="2010">2010</option>
+        <option value="2012">2012</option>
+        <option value="2014">2014</option>
+        <option value="2016">2016</option>
+      </select>
+
       <div class="table-wrap">
         <table>
           <thead>
@@ -183,11 +199,15 @@
               <th>Goles</th>
             </tr>
           </thead>
+
           <tbody id="tablaGoleadores">
-            <tr><td colspan="5">Cargando...</td></tr>
+            <tr>
+              <td colspan="5">Cargando goleadores...</td>
+            </tr>
           </tbody>
         </table>
       </div>
+
     </div>
   </section>
 
@@ -237,10 +257,10 @@
           <div>
             <label>Categoría</label>
             <select id="eqCategoria">
-              <option>2010</option>
-              <option>2012</option>
-              <option>2014</option>
-              <option>2016</option>
+              <option value="2010">2010</option>
+              <option value="2012">2012</option>
+              <option value="2014">2014</option>
+              <option value="2016">2016</option>
             </select>
           </div>
 
