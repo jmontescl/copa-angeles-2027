@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -9,7 +10,7 @@
   <link rel="stylesheet" href="css/styles.css">
 
   <style>
-    /* LOGO COPA ANGELES */
+    /* LOGO ORIGINAL COPA ANGELES */
     .brand .logo {
       width: 75px;
       height: 75px;
@@ -50,8 +51,8 @@
     <div class="brand">
       <div class="logo">
         <img
-          src="./logo-copa-angeles.png"
-          alt="Logo Copa Ángeles"
+          src="./file_000000001d90821281beaeb4819134c7.png"
+          alt="Escudo oficial Copa Ángeles 2027"
         >
       </div>
 
@@ -119,7 +120,6 @@
   </section>
 
   <section class="section" id="partidos">
-
     <div class="section-heading">
       <h2>Calendario de <span>partidos</span></h2>
       <p>Consulta los encuentros de la Copa Ángeles 2027.</p>
@@ -128,11 +128,9 @@
     <div id="listaPartidos">
       <div class="empty">Cargando partidos...</div>
     </div>
-
   </section>
 
   <section class="section" id="escuelas">
-
     <div class="section-heading">
       <h2>Escuelas <span>participantes</span></h2>
       <p>Grupos organizados usando el campo escuela_id de los equipos.</p>
@@ -141,22 +139,18 @@
     <div class="grid" id="listaEscuelas">
       <div class="empty">Cargando escuelas...</div>
     </div>
-
   </section>
 
   <section class="section" id="equipos">
-
     <div class="section-heading">
       <h2>Nuestros <span>equipos</span></h2>
       <p>Conoce los equipos inscritos por categoría.</p>
     </div>
 
     <div class="grid" id="listaEquipos"></div>
-
   </section>
 
   <section class="section" id="jugadores">
-
     <div class="section-heading">
       <h2>Jugadores <span>registrados</span></h2>
       <p>Los protagonistas de esta temporada.</p>
@@ -184,9 +178,7 @@
           </thead>
 
           <tbody id="tablaJugadores">
-            <tr>
-              <td colspan="4">Cargando...</td>
-            </tr>
+            <tr><td colspan="4">Cargando...</td></tr>
           </tbody>
         </table>
       </div>
@@ -195,7 +187,6 @@
   </section>
 
   <section class="section" id="posiciones">
-
     <div class="section-heading">
       <h2>Tabla de <span>posiciones</span></h2>
       <p>Clasificación general del campeonato.</p>
@@ -203,9 +194,7 @@
 
     <div class="panel">
 
-      <label for="filtroPosiciones">
-        Seleccionar categoría:
-      </label>
+      <label for="filtroPosiciones">Seleccionar categoría:</label>
 
       <select id="filtroPosiciones">
         <option value="">Todas las categorías</option>
@@ -234,9 +223,7 @@
           </thead>
 
           <tbody id="tablaPosiciones">
-            <tr>
-              <td colspan="11">Cargando...</td>
-            </tr>
+            <tr><td colspan="11">Cargando...</td></tr>
           </tbody>
         </table>
       </div>
@@ -245,7 +232,6 @@
   </section>
 
   <section class="section" id="goleadores">
-
     <div class="section-heading">
       <h2>Tabla de <span>goleadores</span></h2>
       <p>Los jugadores que más veces han marcado.</p>
@@ -278,9 +264,7 @@
           </thead>
 
           <tbody id="tablaGoleadores">
-            <tr>
-              <td colspan="5">Cargando goleadores...</td>
-            </tr>
+            <tr><td colspan="5">Cargando goleadores...</td></tr>
           </tbody>
         </table>
       </div>
@@ -300,18 +284,12 @@
       <h3 class="gold-heading">🔐 Acceso administrador</h3>
 
       <label>Correo electrónico</label>
-      <input
-        type="email"
-        id="adminEmail"
-        placeholder="Correo del administrador"
-      >
+      <input type="email" id="adminEmail"
+        placeholder="Correo del administrador">
 
       <label>Contraseña</label>
-      <input
-        type="password"
-        id="adminPassword"
-        placeholder="Contraseña"
-      >
+      <input type="password" id="adminPassword"
+        placeholder="Contraseña">
 
       <button class="btn btn-gold full-width" id="btnLogin">
         Iniciar sesión
@@ -360,12 +338,8 @@
 
           <div>
             <label>escuela_id existente (opcional)</label>
-            <input
-              type="number"
-              min="1"
-              id="eqEscuela"
-              placeholder="Ej. 1"
-            >
+            <input type="number" min="1" id="eqEscuela"
+              placeholder="Ej. 1">
           </div>
 
           <div>
