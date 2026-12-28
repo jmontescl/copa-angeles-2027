@@ -14,41 +14,37 @@ export function teamForPlayer(player) {
   );
 }
 
-// ESCUDOS DE EQUIPOS
+// ESCUDOS
 function teamCrest(team, className = "team-crest") {
   if (team?.escudo_url) {
     return `
-      <img
-        class="${className}"
+      <img class="${className}"
         src="${safe(team.escudo_url)}"
         alt="Escudo de ${safe(team.nombre)}"
         loading="lazy"
-        onerror="this.style.display='none'"
-      >
+        onerror="this.outerHTML='<span>⚽</span>'">
     `;
   }
 
   return `<div class="${className}-placeholder">⚽</div>`;
 }
 
-// FOTOGRAFÍA DEL JUGADOR
+// FOTOGRAFÍAS
 function playerPhoto(player) {
   if (player?.foto_url) {
     return `
-      <img
-        class="scorer-photo"
+      <img class="scorer-photo"
         src="${safe(player.foto_url)}"
         alt="${safe(player.nombre)}"
         loading="lazy"
-        onerror="this.style.display='none'"
-      >
+        onerror="this.outerHTML='<div class=\\'scorer-photo-placeholder\\'>👤</div>'">
     `;
   }
 
   return `<div class="scorer-photo-placeholder">👤</div>`;
 }
 
-// EQUIPOS EN LOS PARTIDOS
+// PARTIDOS
 function matchTeam(teamId) {
   const team = state.equipos.find(
     item => String(item.id) === String(teamId)
@@ -69,11 +65,7 @@ export function renderSchools() {
   const groups = new Map();
 
   state.equipos.forEach(team => {
-    if (
-      team.escuela_id === null ||
-      team.escuela_id === undefined ||
-      team.escuela_id === ""
-    ) return;
+    if (team.escuela_id == null || team.escuela_id === "") return;
 
     const key = String(team.escuela_id);
 
@@ -89,14 +81,14 @@ export function renderSchools() {
   $("totalEscuelas").textContent = entries.length;
 
   $("listaEscuelas").innerHTML = entries.length
-    ? entries.map(([schoolId, teams]) => `
+    ? entries.map(([id, teams]) => `
         <div class="card">
-          <h3>Escuela #${safe(schoolId)}</h3>
+          <h3>Escuela #${safe(id)}</h3>
           <small>${teams.length} equipo(s) asociado(s)</small>
-          <p>${teams.map(team => safe(team.nombre)).join(" · ")}</p>
+          <p>${teams.map(t => safe(t.nombre)).join(" · ")}</p>
         </div>
       `).join("")
-    : '<div class="empty">Todavía no hay equipos asociados a una escuela_id.</div>';
+    : '<div class="empty">Todavía no hay escuelas registradas.</div>';
 }
 
 // EQUIPOS
@@ -107,21 +99,15 @@ export function renderTeams() {
     ? state.equipos.map(team => `
         <div class="card">
           <div class="team-card-crest">
-            ${teamCrest(team, "team-crest")}
+            ${teamCrest(team)}
           </div>
-
           <h3>${safe(team.nombre)}</h3>
-
-          <small>
-            Categoría: ${safe(category(team))}
-          </small>
-
-          <p>
-            Escuela:
-            ${team.escuela_id == null
+          <small>Categoría: ${safe(category(team))}</small>
+          <p>Escuela: ${
+            team.escuela_id == null
               ? "Sin asignar"
-              : `#${safe(team.escuela_id)}`}
-          </p>
+              : "#" + safe(team.escuela_id)
+          }</p>
         </div>
       `).join("")
     : '<div class="empty">No hay equipos registrados.</div>';
@@ -176,36 +162,28 @@ export function renderMatches() {
   $("listaPartidos").innerHTML = state.partidos.length
     ? state.partidos.map(match => `
         <div class="match">
-
           <div class="match-top">
             <span>${safe(prettyDate(match.fecha))}</span>
-
             <span class="status ${
               (match.estado || "").toLowerCase() === "finalizado"
-                ? "finalizado"
-                : ""
+                ? "finalizado" : ""
             }">
               ${safe(match.estado || "Programado")}
             </span>
           </div>
 
           <div class="match-teams">
-
             ${matchTeam(match.equipo_local_id)}
-
             <div class="score">
               ${match.goles_local ?? "—"} :
               ${match.goles_visitante ?? "—"}
             </div>
-
             ${matchTeam(match.equipo_visitante_id)}
-
           </div>
 
           <div class="match-bottom">
             ${safe(match.cancha || "Cancha pendiente")}
           </div>
-
         </div>
       `).join("")
     : '<div class="empty">No hay partidos registrados.</div>';
@@ -224,7 +202,7 @@ export function renderMatches() {
   $("golPartido").innerHTML = options;
 }
 
-// TABLA DE POSICIONES
+// POSICIONES
 export function renderStandings() {
   const filter = $("filtroPosiciones").value;
 
@@ -235,84 +213,52 @@ export function renderStandings() {
       String(item.id) === String(id)
     );
 
-    const played = Number(
-      getValue(position, "partidos_jugados", "pj") || 0
-    );
-
-    const won = Number(
-      getValue(position, "ganados", "pg") || 0
-    );
-
-    const drawn = Number(
-      getValue(position, "empatados", "pe") || 0
-    );
-
-    const lost = Number(
-      getValue(position, "perdidos", "pp") || 0
-    );
-
-    const forGoals = Number(
-      getValue(position, "goles_favor", "gf") || 0
-    );
-
-    const againstGoals = Number(
-      getValue(position, "goles_contra", "gc") || 0
-    );
-
-    const difference = Number(
-      getValue(position, "diferencia_goles", "dg") ??
-      (forGoals - againstGoals)
-    );
-
-    const points = Number(
-      getValue(position, "puntos", "pts") ??
-      (won * 3 + drawn)
-    );
+    const played = Number(getValue(position, "partidos_jugados", "pj") || 0);
+    const won = Number(getValue(position, "ganados", "pg") || 0);
+    const drawn = Number(getValue(position, "empatados", "pe") || 0);
+    const lost = Number(getValue(position, "perdidos", "pp") || 0);
+    const gf = Number(getValue(position, "goles_favor", "gf") || 0);
+    const gc = Number(getValue(position, "goles_contra", "gc") || 0);
+    const dg = Number(getValue(position, "diferencia_goles", "dg") ?? gf - gc);
+    const pts = Number(getValue(position, "puntos", "pts") ?? won * 3 + drawn);
 
     return {
-      name: team?.nombre ||
-        getValue(position, "equipo", "nombre") || "Equipo",
-      category: category(team) ||
-        String(getValue(position, "categoria", "categoría") || ""),
-      played,
-      won,
-      drawn,
-      lost,
-      forGoals,
-      againstGoals,
-      difference,
-      points
+      name: team?.nombre || getValue(position, "equipo", "nombre") || "Equipo",
+      category: category(team) || String(getValue(position, "categoria", "categoría") || ""),
+      played, won, drawn, lost, gf, gc, dg, pts
     };
   })
   .filter(row => !filter || row.category === filter)
   .sort((a, b) =>
-    b.points - a.points ||
-    b.difference - a.difference ||
-    b.forGoals - a.forGoals
+    b.pts - a.pts || b.dg - a.dg || b.gf - a.gf
   );
 
   $("tablaPosiciones").innerHTML = rows.length
-    ? rows.map((row, index) => `
+    ? rows.map((row, i) => `
         <tr>
-          <td>${index + 1}</td>
+          <td>${i + 1}</td>
           <td>${safe(row.name)}</td>
           <td>${safe(row.category)}</td>
           <td>${row.played}</td>
           <td>${row.won}</td>
           <td>${row.drawn}</td>
           <td>${row.lost}</td>
-          <td>${row.forGoals}</td>
-          <td>${row.againstGoals}</td>
-          <td>${row.difference}</td>
-          <td><b>${row.points}</b></td>
+          <td>${row.gf}</td>
+          <td>${row.gc}</td>
+          <td>${row.dg}</td>
+          <td><b>${row.pts}</b></td>
         </tr>
       `).join("")
     : '<tr><td colspan="11">No hay posiciones disponibles.</td></tr>';
 }
 
-// GOLEADORES - NUEVO DISEÑO
+// GOLEADORES CON PODIO
 export function renderScorers() {
+  const container = $("listaGoleadores");
   const filterElement = $("filtroGoleadores");
+
+  if (!container) return;
+
   const selectedCategory = filterElement?.value || "";
 
   const categories = [...new Set(
@@ -327,8 +273,7 @@ export function renderScorers() {
       `).join("");
 
     filterElement.value = categories.includes(selectedCategory)
-      ? selectedCategory
-      : "";
+      ? selectedCategory : "";
   }
 
   const totals = {};
@@ -340,7 +285,7 @@ export function renderScorers() {
 
   const rows = Object.entries(totals).map(([id, goals]) => {
     const player = state.jugadores.find(
-      player => String(player.id) === id
+      p => String(p.id) === id
     );
 
     const team = player ? teamForPlayer(player) : null;
@@ -361,57 +306,80 @@ export function renderScorers() {
     String(a.player.nombre).localeCompare(String(b.player.nombre))
   );
 
-  $("tablaGoleadores").innerHTML = rows.length
-    ? rows.map((item, index) => `
-        <tr class="scorer-row ${index === 0 ? "scorer-first" : ""}">
+  if (!rows.length) {
+    container.innerHTML = `
+      <div class="empty">
+        Todavía no hay goleadores registrados en esta categoría.
+      </div>
+    `;
+    return;
+  }
 
-          <td>
-            <span class="scorer-position">
-              ${index === 0 ? "🥇" :
-                index === 1 ? "🥈" :
-                index === 2 ? "🥉" : index + 1}
-            </span>
-          </td>
+  const medals = ["🥇", "🥈", "🥉"];
+  const positions = ["first", "second", "third"];
 
-          <td>
-            <div class="scorer-player">
-              ${playerPhoto(item.player)}
-              <div class="scorer-player-info">
-                <strong>${safe(item.player.nombre)}</strong>
-                <small>
-                  ${item.player.dorsal != null
-                    ? `Dorsal #${safe(item.player.dorsal)}`
-                    : "Jugador"}
-                </small>
-              </div>
+  const podium = rows.slice(0, 3);
+
+  container.innerHTML = `
+    <div class="scorers-podium">
+      ${podium.map((item, index) => `
+        <article class="podium-card podium-${positions[index]}">
+          <div class="podium-medal">
+            ${medals[index]}
+          </div>
+
+          <div class="podium-photo">
+            ${playerPhoto(item.player)}
+          </div>
+
+          <h3>${safe(item.player.nombre)}</h3>
+
+          <div class="podium-team">
+            ${teamCrest(item.team, "scorer-team-crest")}
+            <span>${safe(item.team?.nombre || "Sin equipo")}</span>
+          </div>
+
+          <span class="podium-category">
+            ${safe(item.category || "Sin categoría")}
+          </span>
+
+          <div class="podium-goals">
+            ⚽ ${item.goals} goles
+          </div>
+
+          <div class="podium-rank">
+            ${index + 1}° LUGAR
+          </div>
+        </article>
+      `).join("")}
+    </div>
+
+    ${rows.length > 3 ? `
+      <div class="scorers-list">
+        <h3>Clasificación de goleadores</h3>
+
+        ${rows.slice(3).map((item, index) => `
+          <div class="scorer-list-item">
+            <span class="scorer-number">${index + 4}</span>
+
+            ${playerPhoto(item.player)}
+
+            <div class="scorer-list-info">
+              <strong>${safe(item.player.nombre)}</strong>
+              <small>${safe(item.team?.nombre || "Sin equipo")}</small>
             </div>
-          </td>
 
-          <td>
-            <div class="scorer-team">
-              ${teamCrest(item.team, "scorer-team-crest")}
-              <span>${safe(item.team?.nombre || "Sin equipo")}</span>
-            </div>
-          </td>
-
-          <td>
-            <span class="scorer-category">
-              ${safe(item.category || "Sin categoría")}
-            </span>
-          </td>
-
-          <td>
-            <span class="scorer-goals">
+            <span class="scorer-list-goals">
               ⚽ ${item.goals}
             </span>
-          </td>
-
-        </tr>
-      `).join("")
-    : '<tr><td colspan="5">No hay goleadores en esta categoría.</td></tr>';
+          </div>
+        `).join("")}
+      </div>
+    ` : ""}
+  `;
 }
 
-// MOSTRAR TODO
+// RENDERIZAR TODO
 export function renderAll() {
   renderSchools();
   renderTeams();
@@ -422,7 +390,7 @@ export function renderAll() {
   renderDeleteOptions();
 }
 
-// OPCIONES PARA ELIMINAR
+// ELIMINAR REGISTROS
 export function renderDeleteOptions() {
   const type = $("eliminarTipo").value;
   let records = [];
