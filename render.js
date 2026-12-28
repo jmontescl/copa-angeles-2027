@@ -14,7 +14,7 @@ export function teamForPlayer(player) {
   );
 }
 
-// MOSTRAR ESCUDO DE UN EQUIPO
+// ESCUDOS DE EQUIPOS
 function teamCrest(team, className = "team-crest") {
   if (team?.escudo_url) {
     return `
@@ -28,14 +28,27 @@ function teamCrest(team, className = "team-crest") {
     `;
   }
 
-  return `
-    <div class="${className}-placeholder">
-      ⚽
-    </div>
-  `;
+  return `<div class="${className}-placeholder">⚽</div>`;
 }
 
-// MOSTRAR NOMBRE Y ESCUDO EN PARTIDOS
+// FOTOGRAFÍA DEL JUGADOR
+function playerPhoto(player) {
+  if (player?.foto_url) {
+    return `
+      <img
+        class="scorer-photo"
+        src="${safe(player.foto_url)}"
+        alt="${safe(player.nombre)}"
+        loading="lazy"
+        onerror="this.style.display='none'"
+      >
+    `;
+  }
+
+  return `<div class="scorer-photo-placeholder">👤</div>`;
+}
+
+// EQUIPOS EN LOS PARTIDOS
 function matchTeam(teamId) {
   const team = state.equipos.find(
     item => String(item.id) === String(teamId)
@@ -51,6 +64,7 @@ function matchTeam(teamId) {
   `;
 }
 
+// ESCUELAS
 export function renderSchools() {
   const groups = new Map();
 
@@ -85,6 +99,7 @@ export function renderSchools() {
     : '<div class="empty">Todavía no hay equipos asociados a una escuela_id.</div>';
 }
 
+// EQUIPOS
 export function renderTeams() {
   $("totalEquipos").textContent = state.equipos.length;
 
@@ -124,6 +139,7 @@ export function renderTeams() {
   });
 }
 
+// JUGADORES
 export function renderPlayers() {
   $("totalJugadores").textContent = state.jugadores.length;
 
@@ -153,6 +169,7 @@ export function renderPlayers() {
     `).join("");
 }
 
+// PARTIDOS
 export function renderMatches() {
   $("totalPartidos").textContent = state.partidos.length;
 
@@ -207,6 +224,7 @@ export function renderMatches() {
   $("golPartido").innerHTML = options;
 }
 
+// TABLA DE POSICIONES
 export function renderStandings() {
   const filter = $("filtroPosiciones").value;
 
@@ -292,6 +310,7 @@ export function renderStandings() {
     : '<tr><td colspan="11">No hay posiciones disponibles.</td></tr>';
 }
 
+// GOLEADORES - NUEVO DISEÑO
 export function renderScorers() {
   const filterElement = $("filtroGoleadores");
   const selectedCategory = filterElement?.value || "";
@@ -337,21 +356,62 @@ export function renderScorers() {
     item.player &&
     (!selectedCategory || item.category === selectedCategory)
   )
-  .sort((a, b) => b.goals - a.goals);
+  .sort((a, b) =>
+    b.goals - a.goals ||
+    String(a.player.nombre).localeCompare(String(b.player.nombre))
+  );
 
   $("tablaGoleadores").innerHTML = rows.length
     ? rows.map((item, index) => `
-        <tr>
-          <td>${index + 1}</td>
-          <td>${safe(item.player.nombre)}</td>
-          <td>${safe(item.team?.nombre || "Sin equipo")}</td>
-          <td>${safe(item.category)}</td>
-          <td><b>${item.goals}</b></td>
+        <tr class="scorer-row ${index === 0 ? "scorer-first" : ""}">
+
+          <td>
+            <span class="scorer-position">
+              ${index === 0 ? "🥇" :
+                index === 1 ? "🥈" :
+                index === 2 ? "🥉" : index + 1}
+            </span>
+          </td>
+
+          <td>
+            <div class="scorer-player">
+              ${playerPhoto(item.player)}
+              <div class="scorer-player-info">
+                <strong>${safe(item.player.nombre)}</strong>
+                <small>
+                  ${item.player.dorsal != null
+                    ? `Dorsal #${safe(item.player.dorsal)}`
+                    : "Jugador"}
+                </small>
+              </div>
+            </div>
+          </td>
+
+          <td>
+            <div class="scorer-team">
+              ${teamCrest(item.team, "scorer-team-crest")}
+              <span>${safe(item.team?.nombre || "Sin equipo")}</span>
+            </div>
+          </td>
+
+          <td>
+            <span class="scorer-category">
+              ${safe(item.category || "Sin categoría")}
+            </span>
+          </td>
+
+          <td>
+            <span class="scorer-goals">
+              ⚽ ${item.goals}
+            </span>
+          </td>
+
         </tr>
       `).join("")
     : '<tr><td colspan="5">No hay goleadores en esta categoría.</td></tr>';
 }
 
+// MOSTRAR TODO
 export function renderAll() {
   renderSchools();
   renderTeams();
@@ -362,6 +422,7 @@ export function renderAll() {
   renderDeleteOptions();
 }
 
+// OPCIONES PARA ELIMINAR
 export function renderDeleteOptions() {
   const type = $("eliminarTipo").value;
   let records = [];
