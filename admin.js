@@ -1,4 +1,3 @@
-
 import { db } from "./config.js";
 import { state, loadAllData } from "./data.js";
 import { renderAll } from "./render.js";
@@ -43,10 +42,11 @@ export async function login() {
 
   $("estadoAdmin").textContent = "Verificando acceso...";
 
-  const { data, error } = await db.auth.signInWithPassword({
-    email,
-    password
-  });
+  const { data, error } =
+    await db.auth.signInWithPassword({
+      email,
+      password
+    });
 
   if (error) {
     $("estadoAdmin").textContent = error.message;
@@ -125,7 +125,9 @@ async function uploadImage(file, bucket, name) {
     .getPublicUrl(filePath);
 
   if (!data?.publicUrl) {
-    throw new Error("No se pudo obtener la URL de la imagen.");
+    throw new Error(
+      "No se pudo obtener la URL de la imagen."
+    );
   }
 
   return data.publicUrl;
@@ -159,7 +161,9 @@ export async function saveTeam() {
       schoolRaw !== "" &&
       (!Number.isInteger(schoolId) || schoolId < 1)
     ) {
-      return notify("El escuela_id debe ser un número entero positivo.");
+      return notify(
+        "El escuela_id debe ser un número entero positivo."
+      );
     }
 
     button.disabled = true;
@@ -227,7 +231,9 @@ export async function savePlayer() {
     const photoFile = fileInput?.files?.[0];
 
     if (!name || !teamId) {
-      return notify("Escribe el nombre y selecciona un equipo.");
+      return notify(
+        "Escribe el nombre y selecciona un equipo."
+      );
     }
 
     const team = state.equipos.find(
@@ -235,13 +241,13 @@ export async function savePlayer() {
     );
 
     if (!team) {
-      return notify("No se encontró el equipo seleccionado.");
+      return notify(
+        "No se encontró el equipo seleccionado."
+      );
     }
 
     button.disabled = true;
     button.textContent = "Guardando jugador...";
-
-    // SUBIR FOTOGRAFÍA
 
     let photoUrl = null;
 
@@ -253,8 +259,6 @@ export async function savePlayer() {
       );
     }
 
-    // GUARDAR JUGADOR EN SUPABASE
-
     const { error } = await db.from("jugadores").insert({
       nombre: name,
       equipo_id: Number(teamId),
@@ -264,15 +268,12 @@ export async function savePlayer() {
         ? Number($("jugDorsal").value)
         : null,
 
-      fecha_nacimiento:
-        $("jugFecha").value || null,
+      fecha_nacimiento: $("jugFecha").value || null,
 
       foto_url: photoUrl
     });
 
     if (error) throw error;
-
-    // LIMPIAR FORMULARIO
 
     [
       "jugNombre",
@@ -285,8 +286,6 @@ export async function savePlayer() {
     if (fileInput) {
       fileInput.value = "";
     }
-
-    // LIMPIAR VISTA PREVIA
 
     const preview = $("previewJugador");
     const previewImage = $("imagenPreviewJugador");
@@ -355,9 +354,11 @@ export async function saveMatch() {
     const { error } = await db.from("partidos").insert({
       equipo_local_id: Number(localId),
       equipo_visitante_id: Number(visitorId),
+
       fecha: dateValue
         ? new Date(dateValue).toISOString()
         : null,
+
       cancha: $("parCancha").value.trim() || null,
       estado: "Programado",
       goles_local: null,
@@ -547,10 +548,131 @@ export async function saveGoals() {
 }
 
 // ======================================
+// ELIMINACIÓN DE REGISTROS RELACIONADOS
+// ======================================
+
+// Eliminar goles asociados a un partido.
+async function deleteMatchGoals(matchId) {
+  const { error } = await db
+    .from("goleadores")
+    .delete()
+    .eq("partido_id", matchId);
+
+  if (error) throw error;
+}
+
+// Eliminar goles asociados a un jugador.
+async function deletePlayerGoals(playerId) {
+  const { error } = await db
+    .from("goleadores")
+    .delete()
+    .eq("jugador_id", playerId);
+
+  if (error) throw error;
+}
+
+// Eliminar un partido y sus goles.
+async function deleteMatch(matchId) {
+  await deleteMatchGoals(matchId);
+
+  const { data, error } = await db
+    .from("partidos")
+    .delete()
+    .eq("id", matchId)
+    .select("id");
+
+  if (error) throw error;
+
+  if (!data?.length) {
+    throw new Error(
+      "No se pudo eliminar el partido. Revisa los permisos de Supabase."
+    );
+  }
+}
+
+// Eliminar un jugador y sus goles.
+async function deletePlayer(playerId) {
+  await deletePlayerGoals(playerId);
+
+  const { data, error } = await db
+    .from("jugadores")
+    .delete()
+    .eq("id", playerId)
+    .select("id");
+
+  if (error) throw error;
+
+  if (!data?.length) {
+    throw new Error(
+      "No se pudo eliminar el jugador. Revisa los permisos de Supabase."
+    );
+  }
+}
+
+// Obtener partidos relacionados con un equipo.
+async function getTeamMatches(teamId) {
+  const { data, error } = await db
+    .from("partidos")
+    .select("id")
+    .or(
+      `equipo_local_id.eq.${teamId},equipo_visitante_id.eq.${teamId}`
+    );
+
+  if (error) throw error;
+
+  return data || [];
+}
+
+// Obtener jugadores relacionados con un equipo.
+async function getTeamPlayers(teamId) {
+  const { data, error } = await db
+    .from("jugadores")
+    .select("id")
+    .eq("equipo_id", teamId);
+
+  if (error) throw error;
+
+  return data || [];
+}
+
+// Eliminar un equipo y sus registros relacionados.
+async function deleteTeam(teamId, matches, players) {
+
+  // 1. Eliminar partidos del equipo.
+  // También elimina los goles de cada partido.
+  for (const match of matches) {
+    await deleteMatch(match.id);
+  }
+
+  // 2. Eliminar jugadores del equipo.
+  // También elimina sus goles.
+  for (const player of players) {
+    await deletePlayer(player.id);
+  }
+
+  // 3. Eliminar el equipo.
+  const { data, error } = await db
+    .from("equipos")
+    .delete()
+    .eq("id", teamId)
+    .select("id");
+
+  if (error) throw error;
+
+  if (!data?.length) {
+    throw new Error(
+      "No se pudo eliminar el equipo. Revisa los permisos de Supabase."
+    );
+  }
+}
+
+// ======================================
 // ELIMINAR REGISTROS
 // ======================================
 
 export async function deleteRecord() {
+  const button = $("btnEliminar");
+
   try {
     const table = $("eliminarTipo").value;
     const id = $("eliminarId").value;
@@ -567,17 +689,90 @@ export async function deleteRecord() {
       return notify("Tipo de registro no válido.");
     }
 
-    if (!window.confirm(
-      "¿Seguro que deseas eliminar este registro?"
-    )) {
+    const recordId = Number(id);
+
+    if (!Number.isInteger(recordId) || recordId < 1) {
+      return notify("El identificador no es válido.");
+    }
+
+    let matches = [];
+    let players = [];
+    let message = "";
+
+    // ==================================
+    // CONFIRMACIÓN PARA EQUIPOS
+    // ==================================
+
+    if (table === "equipos") {
+      const team = state.equipos.find(
+        item => String(item.id) === String(id)
+      );
+
+      matches = await getTeamMatches(recordId);
+      players = await getTeamPlayers(recordId);
+
+      message =
+        `¿Seguro que deseas eliminar el equipo "${team?.nombre || id}"?\n\n` +
+        `También se eliminarán:\n` +
+        `• ${matches.length} partido(s) relacionado(s).\n` +
+        `• ${players.length} jugador(es) del equipo.\n` +
+        `• Los goles relacionados con esos partidos y jugadores.\n\n` +
+        `Esta acción no se puede deshacer.`;
+    }
+
+    // ==================================
+    // CONFIRMACIÓN PARA PARTIDOS
+    // ==================================
+
+    if (table === "partidos") {
+      message =
+        "¿Seguro que deseas eliminar este partido?\n\n" +
+        "También se eliminarán los goles registrados en ese partido.\n\n" +
+        "Los equipos y jugadores se conservarán.\n\n" +
+        "Esta acción no se puede deshacer.";
+    }
+
+    // ==================================
+    // CONFIRMACIÓN PARA JUGADORES
+    // ==================================
+
+    if (table === "jugadores") {
+      const player = state.jugadores.find(
+        item => String(item.id) === String(id)
+      );
+
+      message =
+        `¿Seguro que deseas eliminar al jugador "${player?.nombre || id}"?\n\n` +
+        `También se eliminarán sus goles registrados.\n\n` +
+        `Esta acción no se puede deshacer.`;
+    }
+
+    if (!window.confirm(message)) {
       return;
     }
 
-    const { error } = await db.from(table)
-      .delete()
-      .eq("id", Number(id));
+    button.disabled = true;
+    button.textContent = "Eliminando...";
 
-    if (error) throw error;
+    // ==================================
+    // EJECUTAR ELIMINACIÓN
+    // ==================================
+
+    if (table === "equipos") {
+      await deleteTeam(recordId, matches, players);
+    }
+
+    if (table === "partidos") {
+      await deleteMatch(recordId);
+    }
+
+    if (table === "jugadores") {
+      await deletePlayer(recordId);
+    }
+
+    // ==================================
+    // ACTUALIZAR LA PÁGINA
+    // ==================================
 
     await refreshData();
 
@@ -585,6 +780,17 @@ export async function deleteRecord() {
 
   } catch (error) {
     showError(error);
+
+    // Actualizar incluso si alguna eliminación falló.
+    try {
+      await refreshData();
+    } catch (refreshError) {
+      console.error(refreshError);
+    }
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Eliminar registro";
   }
 }
 
