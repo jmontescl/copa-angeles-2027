@@ -871,3 +871,205 @@ footer strong {
   }
 }
 
+/* =================================
+   GOLEADORES - PODIO
+================================= */
+
+.scorers-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+  margin-top: 30px;
+}
+
+.podium-card {
+  text-align: center;
+  padding: 25px 15px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #20252e, #10141b);
+  border: 1px solid rgba(255,255,255,.12);
+  position: relative;
+  overflow: hidden;
+}
+
+.podium-first {
+  border: 2px solid #d9aa36;
+  background: linear-gradient(145deg, #423318, #17191d);
+  transform: translateY(-10px);
+}
+
+.podium-second {
+  border-color: #aeb7c4;
+}
+
+.podium-third {
+  border-color: #b87949;
+}
+
+.podium-medal {
+  font-size: 35px;
+  margin-bottom: 12px;
+}
+
+.podium-photo {
+  width: 115px;
+  height: 115px;
+  margin: auto;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid #d9aa36;
+  background: #292e37;
+}
+
+.podium-second .podium-photo {
+  border-color: #aeb7c4;
+}
+
+.podium-third .podium-photo {
+  border-color: #b87949;
+}
+
+.scorer-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+
+.scorer-photo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #343a45;
+  font-size: 42px;
+  border-radius: 50%;
+}
+
+.podium-card h3 {
+  margin: 16px 0 10px;
+  font-size: 19px;
+  color: white;
+}
+
+.podium-team {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #ddd;
+  font-size: 13px;
+}
+
+.scorer-team-crest {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.scorer-team-crest-placeholder {
+  font-size: 20px;
+}
+
+.podium-category {
+  display: inline-block;
+  margin-top: 12px;
+  color: #d9aa36;
+  font-size: 12px;
+}
+
+.podium-goals {
+  margin-top: 15px;
+  font-size: 23px;
+  font-weight: bold;
+  color: #f2c14e;
+}
+
+.podium-rank {
+  margin-top: 15px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #fff;
+  opacity: .75;
+}
+
+.scorers-list {
+  margin-top: 35px;
+}
+
+.scorers-list h3 {
+  margin-bottom: 18px;
+  color: #d9aa36;
+}
+
+.scorer-list-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px;
+  margin-bottom: 10px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 13px;
+}
+
+.scorer-list-item .scorer-photo,
+.scorer-list-item .scorer-photo-placeholder {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+}
+
+.scorer-number {
+  font-size: 18px;
+  font-weight: bold;
+  color: #d9aa36;
+  min-width: 22px;
+}
+
+.scorer-list-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 4px;
+  color: white;
+  min-width: 0;
+}
+
+.scorer-list-info small {
+  color: #aaa;
+}
+
+.scorer-list-goals {
+  color: #f2c14e;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+@media (max-width: 650px) {
+  .scorers-podium {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .podium-first {
+    transform: none;
+    order: 0;
+  }
+
+  .podium-second {
+    order: 1;
+  }
+
+  .podium-third {
+    order: 2;
+  }
+
+  .podium-card {
+    padding: 22px 12px;
+  }
+}
+
