@@ -1,8 +1,6 @@
-
 import { state } from "./data.js";
 import { $, safe, category, getValue, prettyDate } from "./utils.js";
 
-// NOMBRE DEL EQUIPO
 export function teamName(id) {
   return state.equipos.find(
     team => String(team.id) === String(id)
@@ -22,9 +20,8 @@ function teamCrest(team, className = "team-crest") {
       <img class="${className}"
         src="${safe(team.escudo_url)}"
         alt="Escudo de ${safe(team.nombre)}"
-        draggable="false"
         loading="lazy"
-        onerror="this.outerHTML='<div class=${className}-placeholder>⚽</div>'">
+        onerror="this.outerHTML='<span>⚽</span>'">
     `;
   }
 
@@ -39,7 +36,7 @@ function playerPhoto(player) {
         src="${safe(player.foto_url)}"
         alt="${safe(player.nombre)}"
         loading="lazy"
-        onerror="this.outerHTML='<div class=\\'scorer-photo-placeholder\\'>👤</div>'">
+        onerror="this.outerHTML='<div class=scorer-photo-placeholder>👤</div>'">
     `;
   }
 
@@ -93,278 +90,191 @@ export function renderSchools() {
     : '<div class="empty">Todavía no hay escuelas registradas.</div>';
 }
 
-// ========================================
-// EQUIPOS - RIEL 3D DE ESCUDOS
-// ========================================
-
-let limpiarRiel = null;
-
+// EQUIPOS: RIEL ANIMADO DE ESCUDOS
 export function renderTeams() {
   $("totalEquipos").textContent = state.equipos.length;
 
-  const container = $("listaEquipos");
+  const contenedor = $("listaEquipos");
+
+  contenedor.classList.add("equipos-riel-container");
+
+  contenedor.innerHTML = state.equipos.length
+    ? `
+      <div class="escudos-riel" id="escudosRiel">
+        ${state.equipos.map(team => `
+          <div class="escudo-3d">
+            ${teamCrest(team, "team-crest")}
+          </div>
+        `).join("")}
+      </div>
+    `
+    : '<div class="empty">No hay equipos registrados.</div>';
+
+  iniciarRielEscudos();
+
+  const options =
+    '<option value="">Seleccionar equipo</option>' +
+    state.equipos.map(team => `
+      <option value="${team.id}">
+        ${safe(team.nombre)} (${safe(category(team))})
+      </option>
+    `).join("");
+
+  ["jugEquipo", "parLocal", "parVisitante"].forEach(id => {
+    $(id).innerHTML = options;
+  });
+}
+
+// ANIMACIÓN 3D DE LOS ESCUDOS
+let animacionEscudos = null;
+let limpiarRiel = null;
+
+function iniciarRielEscudos() {
+  if (animacionEscudos !== null) {
+    cancelAnimationFrame(animacionEscudos);
+    animacionEscudos = null;
+  }
 
   if (limpiarRiel) {
     limpiarRiel();
     limpiarRiel = null;
   }
 
-  container.innerHTML = state.equipos.length
-    ? `
-      <div class="escudos-riel" aria-label="Riel de escudos">
-        ${state.equipos.map((team, index) => `
-          <button
-            type="button"
-            class="escudo-item"
-            data-index="${index}"
-            aria-label="Centrar escudo de ${safe(team.nombre)}"
-          >
-            <div class="escudo-3d">
-              ${teamCrest(team, "team-crest")}
-            </div>
-          </button>
-        `).join("")}
-      </div>
-    `
-    : '<div class="empty">No hay equipos registrados.</div>';
+  const riel = document.getElementById("escudosRiel");
 
-  const riel = container.querySelector(".escudos-riel");
+  if (!riel) return;
 
-  if (riel) {
-    const items = [...riel.querySelectorAll(".escudo-item")];
+  const escudos = [...riel.querySelectorAll(".escudo-3d")];
 
-    let frame = 0;
-    let arrastrando = false;
-    let inicioX = 0;
-    let inicioScroll = 0;
-    let movimiento = 0;
-    let cancelarClick = false;
+  if (!escudos.length) return;
 
-    // EFECTO DE PROFUNDIDAD
-    function actualizarEscudos() {
-      frame = 0;
+  let direccion = 1;
+  let pausado = false;
+  let posicion = 0;
+  let anterior = 0;
+  let iniciado = false;
+  let arrastrando = false;
+  let inicioX = 0;
+  let inicioPosicion = 0;
 
-      const area = riel.getBoundingClientRect();
+  const movimientoReducido = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
 
-      if (!area.width) return;
+  function limites() {
+    const centro = riel.clientWidth / 2;
+    const primero = escudos[0];
+    const ultimo = escudos[escudos.length - 1];
 
-      const centro = area.left + area.width / 2;
-
-      let masCercano = null;
-      let distanciaMinima = Infinity;
-
-      items.forEach(item => {
-        const rect = item.getBoundingClientRect();
-
-        const centroItem = rect.left + rect.width / 2;
-        const distancia = centroItem - centro;
-
-        const distanciaAbsoluta = Math.abs(distancia);
-
-        if (distanciaAbsoluta < distanciaMinima) {
-          distanciaMinima = distanciaAbsoluta;
-          masCercano = item;
-        }
-
-        const progreso = Math.min(
-          distanciaAbsoluta / Math.max(rect.width, 1),
-          3
-        );
-
-        const escala = Math.max(
-          0.48,
-          1.35 - progreso * 0.32
-        );
-
-        const opacidad = Math.max(
-          0.35,
-          1 - progreso * 0.27
-        );
-
-        const giro = Math.min(progreso * 18, 30);
-        const direccion = distancia < 0 ? 1 : -1;
-
-        const escudo = item.querySelector(".escudo-3d");
-
-        escudo.style.transform = `
-          perspective(900px)
-          scale(${escala})
-          rotateY(${giro * direccion}deg)
-        `;
-
-        escudo.style.opacity = String(opacidad);
-
-        item.style.zIndex = String(
-          Math.round(100 - progreso * 20)
-        );
-      });
-
-      items.forEach(item => {
-        item.classList.toggle("central", item === masCercano);
-      });
-    }
-
-    function solicitarActualizacion() {
-      if (!frame) {
-        frame = requestAnimationFrame(actualizarEscudos);
-      }
-    }
-
-    // CENTRAR UN ESCUDO
-    function centrarEscudo(item, suave = true) {
-      const area = riel.getBoundingClientRect();
-      const rect = item.getBoundingClientRect();
-
-      const desplazamiento =
-        rect.left + rect.width / 2 -
-        (area.left + area.width / 2);
-
-      riel.scrollBy({
-        left: desplazamiento,
-        behavior: suave ? "smooth" : "instant"
-      });
-
-      solicitarActualizacion();
-    }
-
-    // DESPLAZAMIENTO
-    riel.addEventListener("scroll", solicitarActualizacion, {
-      passive: true
-    });
-
-    // CLIC EN LOS ESCUDOS
-    items.forEach(item => {
-      item.addEventListener("click", event => {
-        if (cancelarClick) {
-          event.preventDefault();
-          cancelarClick = false;
-          return;
-        }
-
-        centrarEscudo(item);
-      });
-
-      item.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          centrarEscudo(item);
-        }
-
-        if (event.key === "ArrowRight") {
-          event.preventDefault();
-
-          const siguiente = item.nextElementSibling;
-
-          if (siguiente) {
-            siguiente.focus({ preventScroll: true });
-            centrarEscudo(siguiente);
-          }
-        }
-
-        if (event.key === "ArrowLeft") {
-          event.preventDefault();
-
-          const anterior = item.previousElementSibling;
-
-          if (anterior) {
-            anterior.focus({ preventScroll: true });
-            centrarEscudo(anterior);
-          }
-        }
-      });
-    });
-
-    // ARRASTRAR CON EL RATÓN
-    function iniciarArrastre(event) {
-      if (event.pointerType !== "mouse" || event.button !== 0) {
-        return;
-      }
-
-      arrastrando = true;
-      inicioX = event.clientX;
-      inicioScroll = riel.scrollLeft;
-      movimiento = 0;
-      cancelarClick = false;
-    }
-
-    function moverArrastre(event) {
-      if (!arrastrando) return;
-
-      movimiento = event.clientX - inicioX;
-
-      if (Math.abs(movimiento) > 5) {
-        cancelarClick = true;
-
-        riel.classList.add("arrastrando");
-        riel.scrollLeft = inicioScroll - movimiento;
-
-        event.preventDefault();
-      }
-    }
-
-    function terminarArrastre() {
-      if (!arrastrando) return;
-
-      arrastrando = false;
-      riel.classList.remove("arrastrando");
-
-      if (Math.abs(movimiento) > 5) {
-        const central = riel.querySelector(".escudo-item.central");
-
-        if (central) centrarEscudo(central);
-      }
-    }
-
-    riel.addEventListener("pointerdown", iniciarArrastre);
-    window.addEventListener("pointermove", moverArrastre);
-    window.addEventListener("pointerup", terminarArrastre);
-    window.addEventListener("pointercancel", terminarArrastre);
-
-    // ADAPTAR AL TAMAÑO DE LA PANTALLA
-    const observer = new ResizeObserver(() => {
-      solicitarActualizacion();
-    });
-
-    observer.observe(riel);
-
-    // CENTRAR EL PRIMER ESCUDO
-    const inicioFrame = requestAnimationFrame(() => {
-      if (items.length && riel.clientWidth) {
-        centrarEscudo(items[0], false);
-        actualizarEscudos();
-      }
-    });
-
-    // LIMPIAR EVENTOS AL ACTUALIZAR LOS EQUIPOS
-    limpiarRiel = () => {
-      cancelAnimationFrame(inicioFrame);
-      cancelAnimationFrame(frame);
-
-      observer.disconnect();
-
-      riel.removeEventListener("scroll", solicitarActualizacion);
-      riel.removeEventListener("pointerdown", iniciarArrastre);
-
-      window.removeEventListener("pointermove", moverArrastre);
-      window.removeEventListener("pointerup", terminarArrastre);
-      window.removeEventListener("pointercancel", terminarArrastre);
+    return {
+      max: centro - primero.offsetLeft - primero.offsetWidth / 2,
+      min: centro - ultimo.offsetLeft - ultimo.offsetWidth / 2
     };
   }
 
-  // SELECTORES DE ADMINISTRACIÓN
-  const options =
-    '<option value="">Seleccionar equipo</option>' +
-    state.equipos.map(team => `
-      <option value="${safe(team.id)}">
-        ${safe(team.nombre)} (${safe(category(team))})
-      </option>
-    `).join("");
+  function iniciarArrastre(evento) {
+    arrastrando = true;
+    pausado = true;
+    inicioX = evento.clientX;
+    inicioPosicion = posicion;
+    riel.setPointerCapture(evento.pointerId);
+  }
 
-  ["jugEquipo", "parLocal", "parVisitante"].forEach(id => {
-    const select = $(id);
+  function moverArrastre(evento) {
+    if (!arrastrando) return;
 
-    if (select) select.innerHTML = options;
-  });
+    const rango = limites();
+
+    posicion = Math.max(
+      rango.min,
+      Math.min(rango.max, inicioPosicion + evento.clientX - inicioX)
+    );
+  }
+
+  function terminarArrastre() {
+    arrastrando = false;
+    pausado = false;
+  }
+
+  riel.addEventListener("pointerdown", iniciarArrastre);
+  riel.addEventListener("pointermove", moverArrastre);
+  riel.addEventListener("pointerup", terminarArrastre);
+  riel.addEventListener("pointercancel", terminarArrastre);
+  riel.addEventListener("lostpointercapture", terminarArrastre);
+
+  limpiarRiel = () => {
+    riel.removeEventListener("pointerdown", iniciarArrastre);
+    riel.removeEventListener("pointermove", moverArrastre);
+    riel.removeEventListener("pointerup", terminarArrastre);
+    riel.removeEventListener("pointercancel", terminarArrastre);
+    riel.removeEventListener("lostpointercapture", terminarArrastre);
+  };
+
+  function animar(tiempo) {
+    if (!riel.isConnected) return;
+
+    if (!riel.clientWidth) {
+      anterior = tiempo;
+      animacionEscudos = requestAnimationFrame(animar);
+      return;
+    }
+
+    const delta = anterior
+      ? Math.min(tiempo - anterior, 40)
+      : 0;
+
+    anterior = tiempo;
+
+    const centro = riel.clientWidth / 2;
+    const rango = limites();
+
+    if (!iniciado) {
+      posicion = rango.max;
+      direccion = -1;
+      iniciado = true;
+    }
+
+    if (!pausado && !movimientoReducido && escudos.length > 1) {
+      posicion += direccion * delta * 0.055;
+
+      if (posicion >= rango.max) {
+        posicion = rango.max;
+        direccion = -1;
+      }
+
+      if (posicion <= rango.min) {
+        posicion = rango.min;
+        direccion = 1;
+      }
+    }
+
+    riel.style.setProperty("--movimiento", `${posicion}px`);
+
+    escudos.forEach(escudo => {
+      const x =
+        escudo.offsetLeft +
+        escudo.offsetWidth / 2 +
+        posicion;
+
+      const distancia = Math.abs(x - centro);
+
+      const intensidad = Math.max(
+        0,
+        1 - distancia / Math.max(centro, 1)
+      );
+
+      const escala = 0.65 + intensidad * 0.65;
+      const opacidad = 0.4 + intensidad * 0.6;
+
+      escudo.style.transform = `scale(${escala})`;
+      escudo.style.opacity = opacidad;
+      escudo.style.zIndex = String(Math.round(intensidad * 100));
+    });
+
+    animacionEscudos = requestAnimationFrame(animar);
+  }
+
+  animacionEscudos = requestAnimationFrame(animar);
 }
 
 // JUGADORES
@@ -391,7 +301,7 @@ export function renderPlayers() {
   $("golJugador").innerHTML =
     '<option value="">Seleccionar jugador</option>' +
     state.jugadores.map(player => `
-      <option value="${safe(player.id)}">
+      <option value="${player.id}">
         ${safe(player.nombre)}
       </option>
     `).join("");
@@ -418,8 +328,8 @@ export function renderMatches() {
             ${matchTeam(match.equipo_local_id)}
 
             <div class="score">
-              ${safe(match.goles_local ?? "—")} :
-              ${safe(match.goles_visitante ?? "—")}
+              ${match.goles_local ?? "—"} :
+              ${match.goles_visitante ?? "—"}
             </div>
 
             ${matchTeam(match.equipo_visitante_id)}
@@ -435,7 +345,7 @@ export function renderMatches() {
   const options =
     '<option value="">Seleccionar partido</option>' +
     state.partidos.map(match => `
-      <option value="${safe(match.id)}">
+      <option value="${match.id}">
         ${safe(teamName(match.equipo_local_id))}
         vs
         ${safe(teamName(match.equipo_visitante_id))}
@@ -690,8 +600,8 @@ export function renderDeleteOptions() {
   $("eliminarId").innerHTML =
     '<option value="">Seleccionar registro</option>' +
     records.map(([id, name]) => `
-      <option value="${safe(id)}">
-        ${safe(name)} (#${safe(id)})
+      <option value="${id}">
+        ${safe(name)} (#${id})
       </option>
     `).join("");
 }
