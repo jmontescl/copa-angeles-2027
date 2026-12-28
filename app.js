@@ -6,7 +6,8 @@ import {
   renderAll,
   renderPlayers,
   renderStandings,
-  renderScorers
+  renderScorers,
+  renderDeleteOptions
 } from "./render.js";
 
 import { $, showError } from "./utils.js";
@@ -24,9 +25,78 @@ import {
   deleteRecord
 } from "./admin.js";
 
-function connectEvents() {
-  $("filtroJugadores").addEventListener("change", renderPlayers);
+// NAVEGACIÓN ENTRE VENTANAS
+function showView(viewId, updateUrl = true) {
+  const validViews = [
+    "inicio",
+    "escuelas",
+    "equipos",
+    "jugadores",
+    "partidos",
+    "posiciones",
+    "goleadores",
+    "administracion"
+  ];
 
+  if (!validViews.includes(viewId)) {
+    viewId = "inicio";
+  }
+
+  // Ocultar todas las secciones
+  document.querySelectorAll(".section").forEach(section => {
+    section.hidden = true;
+  });
+
+  document.querySelector(".hero").hidden = true;
+  document.querySelector(".stats").hidden = true;
+
+  // Mostrar la vista seleccionada
+  if (viewId === "inicio") {
+    document.querySelector(".hero").hidden = false;
+    document.querySelector(".stats").hidden = false;
+  } else {
+    const selectedSection = document.getElementById(viewId);
+
+    if (selectedSection) {
+      selectedSection.hidden = false;
+    }
+  }
+
+  // Marcar opción activa
+  document.querySelectorAll("nav a").forEach(link => {
+    link.classList.toggle(
+      "active",
+      link.getAttribute("href") === `#${viewId}`
+    );
+  });
+
+  // Actualizar dirección sin recargar
+  if (updateUrl) {
+    history.replaceState(null, "", `#${viewId}`);
+  }
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+// CONECTAR EVENTOS
+function connectEvents() {
+
+  // Navegación
+  document.querySelectorAll("nav a[href^='#']").forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+
+      const viewId = link.getAttribute("href").substring(1);
+
+      showView(viewId);
+    });
+  });
+
+  // Filtros
+  $("filtroJugadores").addEventListener("change", renderPlayers);
   $("filtroPosiciones").addEventListener("change", renderStandings);
 
   const filtroGoleadores = $("filtroGoleadores");
@@ -35,6 +105,7 @@ function connectEvents() {
     filtroGoleadores.addEventListener("change", renderScorers);
   }
 
+  // Administración
   $("btnLogin").addEventListener("click", login);
   $("btnLogout").addEventListener("click", logout);
 
@@ -44,19 +115,17 @@ function connectEvents() {
   $("btnGuardarResultado").addEventListener("click", saveResult);
 
   $("golPartido").addEventListener("change", updateGoalPlayers);
-
   $("btnGuardarGoles").addEventListener("click", saveGoals);
 
-  $("eliminarTipo").addEventListener("change", () =>
-    import("./render.js").then(module => module.renderDeleteOptions())
-  );
-
+  $("eliminarTipo").addEventListener("change", renderDeleteOptions);
   $("btnEliminar").addEventListener("click", deleteRecord);
 
   // VISTA PREVIA DEL ESCUDO
   $("eqEscudoArchivo").addEventListener("change", event => {
     const file = event.target.files[0];
     const preview = $("previewEscudo");
+
+    if (!preview) return;
 
     preview.innerHTML = "";
 
@@ -81,7 +150,6 @@ function connectEvents() {
     }
 
     const image = document.createElement("img");
-
     image.alt = "Vista previa del escudo";
 
     const reader = new FileReader();
@@ -95,8 +163,13 @@ function connectEvents() {
   });
 }
 
+// INICIAR APLICACIÓN
 async function startApp() {
   connectEvents();
+
+  // Abrir Inicio o la vista indicada en la dirección
+  const initialView = location.hash.replace("#", "") || "inicio";
+  showView(initialView, false);
 
   db.auth.onAuthStateChange((_event, session) => {
     setSession(session);
