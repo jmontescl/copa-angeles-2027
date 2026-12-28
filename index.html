@@ -30,6 +30,43 @@
       border-radius: 12px;
     }
 
+    /* VISTA PREVIA DE FOTOGRAFÍA */
+
+    .photo-preview {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      background: #10231b;
+      border: 1px solid #d8b45a;
+      border-radius: 12px;
+      width: fit-content;
+    }
+
+    .photo-preview.active {
+      display: block;
+    }
+
+    .photo-preview img {
+      width: 125px;
+      height: 125px;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .photo-preview p {
+      color: #d8b45a;
+      font-size: 12px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .file-help {
+      color: #a8b7ae;
+      font-size: 11px;
+      margin-top: 5px;
+    }
+
     @media (max-width: 550px) {
       .brand .logo {
         width: 65px;
@@ -244,7 +281,7 @@
     </div>
   </section>
 
-  <!-- GOLEADORES - NUEVO DISEÑO -->
+  <!-- GOLEADORES -->
 
   <section class="section" id="goleadores">
 
@@ -394,11 +431,25 @@
 
           <div>
             <label>Fotografía del jugador</label>
+
             <input
               type="file"
               id="jugFotoArchivo"
               accept="image/png,image/jpeg,image/webp"
             >
+
+            <p class="file-help">
+              Selecciona una fotografía PNG, JPG o WEBP.
+              Tamaño máximo: 5 MB.
+            </p>
+
+            <!-- VISTA PREVIA -->
+
+            <div id="previewJugador" class="photo-preview">
+              <img id="imagenPreviewJugador" src="" alt="Vista previa del jugador">
+              <p>Vista previa de la fotografía</p>
+            </div>
+
           </div>
 
         </div>
@@ -551,6 +602,55 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- VISTA PREVIA DE LA FOTO -->
+
+<script>
+  const inputFoto = document.getElementById("jugFotoArchivo");
+  const preview = document.getElementById("previewJugador");
+  const imagenPreview = document.getElementById("imagenPreviewJugador");
+
+  let fotoTemporal = null;
+
+  inputFoto.addEventListener("change", function () {
+    const file = this.files[0];
+
+    if (fotoTemporal) {
+      URL.revokeObjectURL(fotoTemporal);
+      fotoTemporal = null;
+    }
+
+    if (!file) {
+      preview.classList.remove("active");
+      imagenPreview.removeAttribute("src");
+      return;
+    }
+
+    const tiposPermitidos = [
+      "image/png",
+      "image/jpeg",
+      "image/webp"
+    ];
+
+    if (!tiposPermitidos.includes(file.type)) {
+      alert("Selecciona una imagen PNG, JPG o WEBP.");
+      this.value = "";
+      preview.classList.remove("active");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("La fotografía no puede superar los 5 MB.");
+      this.value = "";
+      preview.classList.remove("active");
+      return;
+    }
+
+    fotoTemporal = URL.createObjectURL(file);
+    imagenPreview.src = fotoTemporal;
+    preview.classList.add("active");
+  });
+</script>
 
 </body>
 </html>
