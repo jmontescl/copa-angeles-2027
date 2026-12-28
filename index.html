@@ -4,9 +4,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07130f">
+
   <title>COPA ÁNGELES 2027</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <link rel="stylesheet" href="css/styles.css">
 
   <style>
@@ -30,43 +33,6 @@
       border-radius: 12px;
     }
 
-    /* VISTA PREVIA DE FOTOGRAFÍA */
-
-    .photo-preview {
-      display: none;
-      margin-top: 12px;
-      padding: 12px;
-      background: #10231b;
-      border: 1px solid #d8b45a;
-      border-radius: 12px;
-      width: fit-content;
-    }
-
-    .photo-preview.active {
-      display: block;
-    }
-
-    .photo-preview img {
-      width: 125px;
-      height: 125px;
-      object-fit: cover;
-      border-radius: 12px;
-      display: block;
-    }
-
-    .photo-preview p {
-      color: #d8b45a;
-      font-size: 12px;
-      margin-top: 8px;
-      text-align: center;
-    }
-
-    .file-help {
-      color: #a8b7ae;
-      font-size: 11px;
-      margin-top: 5px;
-    }
-
     @media (max-width: 550px) {
       .brand .logo {
         width: 65px;
@@ -81,10 +47,12 @@
 
 <body>
 
+<!-- ENCABEZADO Y NAVEGACIÓN -->
+
 <header>
   <div class="nav">
 
-    <div class="brand">
+    <a href="#inicio" class="brand">
       <div class="logo">
         <img
           src="./file_000000001d90821281beaeb4819134c7.png"
@@ -96,17 +64,17 @@
         <h2>COPA ÁNGELES</h2>
         <small>TORNEO 2027</small>
       </div>
-    </div>
+    </a>
 
     <nav>
-      <a href="#inicio">Inicio</a>
+      <a href="#inicio" class="active">Inicio</a>
       <a href="#escuelas">Escuelas</a>
       <a href="#equipos">Equipos</a>
       <a href="#jugadores">Jugadores</a>
       <a href="#partidos">Partidos</a>
       <a href="#posiciones">Posiciones</a>
       <a href="#goleadores">Goleadores</a>
-      <a class="admin-link" href="#administracion">Administración</a>
+      <a href="#administracion" class="admin-link">Administración</a>
     </nav>
 
   </div>
@@ -114,97 +82,134 @@
 
 <main class="container">
 
-  <!-- INICIO -->
+  <!-- =================================
+       VENTANA INICIO
+  ================================== -->
 
-  <section class="hero" id="inicio">
-    <div class="hero-content">
-      <div class="hero-tag">TEMPORADA OFICIAL · 2027</div>
+  <div class="home-view">
 
-      <h1>COPA <span>ÁNGELES</span></h1>
+    <section class="hero" id="inicio">
+      <div class="hero-content">
 
-      <p>
-        Pasión, talento y fútbol. Bienvenidos al campeonato
-        donde los mejores equipos se enfrentan por la gloria.
-      </p>
+        <div class="hero-tag">
+          TEMPORADA OFICIAL · 2027
+        </div>
 
-      <a href="#partidos" class="btn btn-gold">
-        VER PARTIDOS ⚽
-      </a>
-    </div>
-  </section>
+        <h1>COPA <span>ÁNGELES</span></h1>
 
-  <!-- ESTADÍSTICAS -->
+        <p>
+          Pasión, talento y fútbol. Bienvenidos al campeonato
+          donde los mejores equipos se enfrentan por la gloria.
+        </p>
 
-  <section class="stats">
+        <a href="#partidos" class="btn btn-gold">
+          VER PARTIDOS ⚽
+        </a>
 
-    <div class="stat">
-      <strong id="totalEscuelas">0</strong>
-      <span>Escuelas identificadas</span>
-    </div>
+      </div>
+    </section>
 
-    <div class="stat">
-      <strong id="totalEquipos">0</strong>
-      <span>Equipos inscritos</span>
-    </div>
+    <!-- ESTADÍSTICAS -->
 
-    <div class="stat">
-      <strong id="totalJugadores">0</strong>
-      <span>Jugadores registrados</span>
-    </div>
+    <section class="stats">
 
-    <div class="stat">
-      <strong id="totalPartidos">0</strong>
-      <span>Partidos programados</span>
-    </div>
+      <div class="stat">
+        <strong id="totalEscuelas">0</strong>
+        <span>Escuelas identificadas</span>
+      </div>
 
-  </section>
+      <div class="stat">
+        <strong id="totalEquipos">0</strong>
+        <span>Equipos inscritos</span>
+      </div>
 
-  <!-- PARTIDOS -->
+      <div class="stat">
+        <strong id="totalJugadores">0</strong>
+        <span>Jugadores registrados</span>
+      </div>
 
-  <section class="section" id="partidos">
+      <div class="stat">
+        <strong id="totalPartidos">0</strong>
+        <span>Partidos programados</span>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- =================================
+       VENTANA PARTIDOS
+  ================================== -->
+
+  <section class="section" id="partidos" hidden>
+
     <div class="section-heading">
       <h2>Calendario de <span>partidos</span></h2>
-      <p>Consulta los encuentros de la Copa Ángeles 2027.</p>
+      <p>
+        Consulta los encuentros de la Copa Ángeles 2027.
+      </p>
     </div>
 
     <div id="listaPartidos">
       <div class="empty">Cargando partidos...</div>
     </div>
+
   </section>
 
-  <!-- ESCUELAS -->
+  <!-- =================================
+       VENTANA ESCUELAS
+  ================================== -->
 
-  <section class="section" id="escuelas">
+  <section class="section" id="escuelas" hidden>
+
     <div class="section-heading">
       <h2>Escuelas <span>participantes</span></h2>
-      <p>Grupos organizados usando el campo escuela_id de los equipos.</p>
+      <p>
+        Conoce las escuelas participantes del campeonato.
+      </p>
     </div>
 
     <div class="grid" id="listaEscuelas">
       <div class="empty">Cargando escuelas...</div>
     </div>
+
   </section>
 
-  <!-- EQUIPOS -->
+  <!-- =================================
+       VENTANA EQUIPOS
+  ================================== -->
 
-  <section class="section" id="equipos">
+  <section class="section" id="equipos" hidden>
+
     <div class="section-heading">
       <h2>Nuestros <span>equipos</span></h2>
-      <p>Conoce los equipos inscritos por categoría.</p>
+      <p>
+        Conoce los equipos inscritos por categoría.
+      </p>
     </div>
 
     <div class="grid" id="listaEquipos"></div>
+
   </section>
 
-  <!-- JUGADORES -->
+  <!-- =================================
+       VENTANA JUGADORES
+  ================================== -->
 
-  <section class="section" id="jugadores">
+  <section class="section" id="jugadores" hidden>
+
     <div class="section-heading">
       <h2>Jugadores <span>registrados</span></h2>
-      <p>Los protagonistas de esta temporada.</p>
+      <p>
+        Los protagonistas de esta temporada.
+      </p>
     </div>
 
     <div class="panel">
+
+      <label for="filtroJugadores">
+        Filtrar por categoría:
+      </label>
 
       <select id="filtroJugadores">
         <option value="">Todas las categorías</option>
@@ -215,6 +220,7 @@
       </select>
 
       <div class="table-wrap">
+
         <table>
           <thead>
             <tr>
@@ -226,25 +232,36 @@
           </thead>
 
           <tbody id="tablaJugadores">
-            <tr><td colspan="4">Cargando...</td></tr>
+            <tr>
+              <td colspan="4">Cargando jugadores...</td>
+            </tr>
           </tbody>
         </table>
+
       </div>
 
     </div>
+
   </section>
 
-  <!-- POSICIONES -->
+  <!-- =================================
+       VENTANA POSICIONES
+  ================================== -->
 
-  <section class="section" id="posiciones">
+  <section class="section" id="posiciones" hidden>
+
     <div class="section-heading">
       <h2>Tabla de <span>posiciones</span></h2>
-      <p>Clasificación general del campeonato.</p>
+      <p>
+        Clasificación general del campeonato.
+      </p>
     </div>
 
     <div class="panel">
 
-      <label for="filtroPosiciones">Seleccionar categoría:</label>
+      <label for="filtroPosiciones">
+        Seleccionar categoría:
+      </label>
 
       <select id="filtroPosiciones">
         <option value="">Todas las categorías</option>
@@ -255,6 +272,7 @@
       </select>
 
       <div class="table-wrap">
+
         <table>
           <thead>
             <tr>
@@ -273,21 +291,29 @@
           </thead>
 
           <tbody id="tablaPosiciones">
-            <tr><td colspan="11">Cargando...</td></tr>
+            <tr>
+              <td colspan="11">Cargando posiciones...</td>
+            </tr>
           </tbody>
         </table>
+
       </div>
 
     </div>
+
   </section>
 
-  <!-- GOLEADORES -->
+  <!-- =================================
+       VENTANA GOLEADORES
+  ================================== -->
 
-  <section class="section" id="goleadores">
+  <section class="section" id="goleadores" hidden>
 
     <div class="section-heading">
       <h2>Tabla de <span>goleadores</span></h2>
-      <p>Las estrellas que hacen vibrar la Copa Ángeles 2027.</p>
+      <p>
+        Las estrellas que hacen vibrar la Copa Ángeles 2027.
+      </p>
     </div>
 
     <div class="panel scorers-panel">
@@ -308,30 +334,52 @@
 
   </section>
 
-  <!-- ADMINISTRACIÓN -->
+  <!-- =================================
+       VENTANA ADMINISTRACIÓN
+  ================================== -->
 
-  <section class="section" id="administracion">
+  <section class="section" id="administracion" hidden>
 
     <div class="section-heading">
       <h2>Panel de <span>administración</span></h2>
-      <p>Acceso exclusivo para el administrador del campeonato.</p>
+      <p>
+        Acceso exclusivo para el administrador del campeonato.
+      </p>
     </div>
 
-    <!-- LOGIN -->
+    <!-- INICIAR SESIÓN -->
 
     <div class="panel login-box" id="loginPanel">
 
-      <h3 class="gold-heading">🔐 Acceso administrador</h3>
+      <h3 class="gold-heading">
+        🔐 Acceso administrador
+      </h3>
 
-      <label>Correo electrónico</label>
-      <input type="email" id="adminEmail"
-        placeholder="Correo del administrador">
+      <label for="adminEmail">
+        Correo electrónico
+      </label>
 
-      <label>Contraseña</label>
-      <input type="password" id="adminPassword"
-        placeholder="Contraseña">
+      <input
+        type="email"
+        id="adminEmail"
+        placeholder="Correo del administrador"
+      >
 
-      <button class="btn btn-gold full-width" id="btnLogin">
+      <label for="adminPassword">
+        Contraseña
+      </label>
+
+      <input
+        type="password"
+        id="adminPassword"
+        placeholder="Contraseña"
+      >
+
+      <button
+        class="btn btn-gold full-width"
+        id="btnLogin"
+        type="button"
+      >
         Iniciar sesión
       </button>
 
@@ -344,11 +392,17 @@
     <div class="admin" id="adminPanel">
 
       <div class="admin-top">
+
         <h2>⚙️ Administración del torneo</h2>
 
-        <button class="btn btn-danger btn-small" id="btnLogout">
+        <button
+          class="btn btn-danger btn-small"
+          id="btnLogout"
+          type="button"
+        >
           Cerrar sesión
         </button>
+
       </div>
 
       <!-- REGISTRAR EQUIPO -->
@@ -364,12 +418,13 @@
         <div class="form-grid">
 
           <div>
-            <label>Nombre del equipo</label>
-            <input id="eqNombre">
+            <label for="eqNombre">Nombre del equipo</label>
+            <input id="eqNombre" type="text">
           </div>
 
           <div>
-            <label>Categoría</label>
+            <label for="eqCategoria">Categoría</label>
+
             <select id="eqCategoria">
               <option value="2010">2010</option>
               <option value="2012">2012</option>
@@ -379,23 +434,39 @@
           </div>
 
           <div>
-            <label>escuela_id existente (opcional)</label>
-            <input type="number" min="1" id="eqEscuela"
-              placeholder="Ej. 1">
+            <label for="eqEscuela">
+              escuela_id existente (opcional)
+            </label>
+
+            <input
+              type="number"
+              min="1"
+              id="eqEscuela"
+              placeholder="Ej. 1"
+            >
           </div>
 
           <div>
-            <label>Escudo del equipo</label>
+            <label for="eqEscudoArchivo">
+              Escudo del equipo
+            </label>
+
             <input
               type="file"
               id="eqEscudoArchivo"
               accept="image/png,image/jpeg,image/webp"
             >
+
+            <div id="previewEscudo" class="crest-preview"></div>
           </div>
 
         </div>
 
-        <button class="btn btn-gold" id="btnGuardarEquipo">
+        <button
+          class="btn btn-gold"
+          id="btnGuardarEquipo"
+          type="button"
+        >
           Guardar equipo
         </button>
 
@@ -410,51 +481,44 @@
         <div class="form-grid">
 
           <div>
-            <label>Nombre</label>
-            <input id="jugNombre">
+            <label for="jugNombre">Nombre</label>
+            <input id="jugNombre" type="text">
           </div>
 
           <div>
-            <label>Equipo</label>
+            <label for="jugEquipo">Equipo</label>
             <select id="jugEquipo"></select>
           </div>
 
           <div>
-            <label>Dorsal</label>
+            <label for="jugDorsal">Dorsal</label>
             <input type="number" id="jugDorsal">
           </div>
 
           <div>
-            <label>Fecha de nacimiento</label>
+            <label for="jugFecha">Fecha de nacimiento</label>
             <input type="date" id="jugFecha">
           </div>
 
           <div>
-            <label>Fotografía del jugador</label>
+            <label for="jugFotoArchivo">
+              Fotografía del jugador
+            </label>
 
             <input
               type="file"
               id="jugFotoArchivo"
               accept="image/png,image/jpeg,image/webp"
             >
-
-            <p class="file-help">
-              Selecciona una fotografía PNG, JPG o WEBP.
-              Tamaño máximo: 5 MB.
-            </p>
-
-            <!-- VISTA PREVIA -->
-
-            <div id="previewJugador" class="photo-preview">
-              <img id="imagenPreviewJugador" src="" alt="Vista previa del jugador">
-              <p>Vista previa de la fotografía</p>
-            </div>
-
           </div>
 
         </div>
 
-        <button class="btn btn-gold" id="btnGuardarJugador">
+        <button
+          class="btn btn-gold"
+          id="btnGuardarJugador"
+          type="button"
+        >
           Guardar jugador
         </button>
 
@@ -469,34 +533,38 @@
         <div class="form-grid">
 
           <div>
-            <label>Equipo local</label>
+            <label for="parLocal">Equipo local</label>
             <select id="parLocal"></select>
           </div>
 
           <div>
-            <label>Equipo visitante</label>
+            <label for="parVisitante">Equipo visitante</label>
             <select id="parVisitante"></select>
           </div>
 
           <div>
-            <label>Fecha y hora</label>
+            <label for="parFecha">Fecha y hora</label>
             <input type="datetime-local" id="parFecha">
           </div>
 
           <div>
-            <label>Cancha</label>
-            <input id="parCancha">
+            <label for="parCancha">Cancha</label>
+            <input id="parCancha" type="text">
           </div>
 
         </div>
 
-        <button class="btn btn-gold" id="btnGuardarPartido">
+        <button
+          class="btn btn-gold"
+          id="btnGuardarPartido"
+          type="button"
+        >
           Programar partido
         </button>
 
       </div>
 
-      <!-- RESULTADOS -->
+      <!-- REGISTRAR RESULTADO -->
 
       <div class="admin-section">
 
@@ -505,29 +573,43 @@
         <div class="form-grid">
 
           <div>
-            <label>Partido</label>
+            <label for="resPartido">Partido</label>
             <select id="resPartido"></select>
           </div>
 
           <div>
-            <label>Goles local</label>
-            <input type="number" min="0" id="resLocal" value="0">
+            <label for="resLocal">Goles local</label>
+            <input
+              type="number"
+              min="0"
+              id="resLocal"
+              value="0"
+            >
           </div>
 
           <div>
-            <label>Goles visitante</label>
-            <input type="number" min="0" id="resVisitante" value="0">
+            <label for="resVisitante">Goles visitante</label>
+            <input
+              type="number"
+              min="0"
+              id="resVisitante"
+              value="0"
+            >
           </div>
 
         </div>
 
-        <button class="btn btn-gold" id="btnGuardarResultado">
+        <button
+          class="btn btn-gold"
+          id="btnGuardarResultado"
+          type="button"
+        >
           Guardar resultado
         </button>
 
       </div>
 
-      <!-- GOLEADORES -->
+      <!-- REGISTRAR GOLEADORES -->
 
       <div class="admin-section">
 
@@ -536,23 +618,33 @@
         <div class="form-grid">
 
           <div>
-            <label>Partido</label>
+            <label for="golPartido">Partido</label>
             <select id="golPartido"></select>
           </div>
 
           <div>
-            <label>Jugador</label>
+            <label for="golJugador">Jugador</label>
             <select id="golJugador"></select>
           </div>
 
           <div>
-            <label>Cantidad de goles</label>
-            <input type="number" min="1" id="golCantidad" value="1">
+            <label for="golCantidad">Cantidad de goles</label>
+
+            <input
+              type="number"
+              min="1"
+              id="golCantidad"
+              value="1"
+            >
           </div>
 
         </div>
 
-        <button class="btn btn-gold" id="btnGuardarGoles">
+        <button
+          class="btn btn-gold"
+          id="btnGuardarGoles"
+          type="button"
+        >
           Guardar goleador
         </button>
 
@@ -567,7 +659,8 @@
         <div class="form-grid">
 
           <div>
-            <label>Tipo</label>
+            <label for="eliminarTipo">Tipo</label>
+
             <select id="eliminarTipo">
               <option value="equipos">Equipo</option>
               <option value="jugadores">Jugador</option>
@@ -576,19 +669,24 @@
           </div>
 
           <div>
-            <label>Registro</label>
+            <label for="eliminarId">Registro</label>
             <select id="eliminarId"></select>
           </div>
 
         </div>
 
-        <button class="btn btn-danger" id="btnEliminar">
+        <button
+          class="btn btn-danger"
+          id="btnEliminar"
+          type="button"
+        >
           Eliminar registro
         </button>
 
       </div>
 
     </div>
+
   </section>
 
 </main>
@@ -596,61 +694,27 @@
 <!-- PIE DE PÁGINA -->
 
 <footer>
+
   <strong>COPA ÁNGELES 2027</strong>
-  <p>Pasión por el fútbol · Formación · Disciplina · Talento</p>
-  <p>© 2027 Copa Ángeles. Todos los derechos reservados.</p>
+
+  <p>
+    Pasión por el fútbol · Formación · Disciplina · Talento
+  </p>
+
+  <p>
+    © 2027 Copa Ángeles. Todos los derechos reservados.
+  </p>
+
 </footer>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- NOTIFICACIONES -->
 
-<!-- VISTA PREVIA DE LA FOTO -->
-
-<script>
-  const inputFoto = document.getElementById("jugFotoArchivo");
-  const preview = document.getElementById("previewJugador");
-  const imagenPreview = document.getElementById("imagenPreviewJugador");
-
-  let fotoTemporal = null;
-
-  inputFoto.addEventListener("change", function () {
-    const file = this.files[0];
-
-    if (fotoTemporal) {
-      URL.revokeObjectURL(fotoTemporal);
-      fotoTemporal = null;
-    }
-
-    if (!file) {
-      preview.classList.remove("active");
-      imagenPreview.removeAttribute("src");
-      return;
-    }
-
-    const tiposPermitidos = [
-      "image/png",
-      "image/jpeg",
-      "image/webp"
-    ];
-
-    if (!tiposPermitidos.includes(file.type)) {
-      alert("Selecciona una imagen PNG, JPG o WEBP.");
-      this.value = "";
-      preview.classList.remove("active");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      alert("La fotografía no puede superar los 5 MB.");
-      this.value = "";
-      preview.classList.remove("active");
-      return;
-    }
-
-    fotoTemporal = URL.createObjectURL(file);
-    imagenPreview.src = fotoTemporal;
-    preview.classList.add("active");
-  });
-</script>
+<div
+  class="toast"
+  id="toast"
+  role="status"
+  aria-live="polite"
+></div>
 
 </body>
 </html>
