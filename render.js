@@ -2,6 +2,7 @@
 import { state } from "./data.js";
 import { $, safe, category, getValue, prettyDate } from "./utils.js";
 
+// NOMBRE DEL EQUIPO
 export function teamName(id) {
   return state.equipos.find(
     team => String(team.id) === String(id)
@@ -21,10 +22,12 @@ function teamCrest(team, className = "team-crest") {
       <img class="${className}"
         src="${safe(team.escudo_url)}"
         alt="Escudo de ${safe(team.nombre)}"
+        draggable="false"
         loading="lazy"
-        onerror="this.outerHTML='<span>⚽</span>'">
+        onerror="this.outerHTML='<div class=${className}-placeholder>⚽</div>'">
     `;
   }
+
   return `<div class="${className}-placeholder">⚽</div>`;
 }
 
@@ -39,6 +42,7 @@ function playerPhoto(player) {
         onerror="this.outerHTML='<div class=\\'scorer-photo-placeholder\\'>👤</div>'">
     `;
   }
+
   return `<div class="scorer-photo-placeholder">👤</div>`;
 }
 
@@ -47,6 +51,7 @@ function matchTeam(teamId) {
   const team = state.equipos.find(
     item => String(item.id) === String(teamId)
   );
+
   return `
     <div class="match-team">
       ${teamCrest(team, "match-crest")}
@@ -88,53 +93,277 @@ export function renderSchools() {
     : '<div class="empty">Todavía no hay escuelas registradas.</div>';
 }
 
-// EQUIPOS: RIEL HORIZONTAL DE ESCUDOS
+// ========================================
+// EQUIPOS - RIEL 3D DE ESCUDOS
+// ========================================
+
+let limpiarRiel = null;
+
 export function renderTeams() {
   $("totalEquipos").textContent = state.equipos.length;
 
-  $("listaEquipos").innerHTML = state.equipos.length
+  const container = $("listaEquipos");
+
+  if (limpiarRiel) {
+    limpiarRiel();
+    limpiarRiel = null;
+  }
+
+  container.innerHTML = state.equipos.length
     ? `
-      <div style="
-        display: flex;
-        gap: 22px;
-        overflow-x: auto;
-        overflow-y: hidden;
-        padding: 18px 8px 24px;
-        scroll-snap-type: x mandatory;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: thin;
-        cursor: grab;
-      ">
-        ${state.equipos.map(team => `
-          <div style="
-            flex: 0 0 150px;
-            min-height: 150px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            scroll-snap-align: center;
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 18px;
-            padding: 18px;
-          ">
-            ${teamCrest(team, "team-crest")}
-          </div>
+      <div class="escudos-riel" aria-label="Riel de escudos">
+        ${state.equipos.map((team, index) => `
+          <button
+            type="button"
+            class="escudo-item"
+            data-index="${index}"
+            aria-label="Centrar escudo de ${safe(team.nombre)}"
+          >
+            <div class="escudo-3d">
+              ${teamCrest(team, "team-crest")}
+            </div>
+          </button>
         `).join("")}
       </div>
     `
     : '<div class="empty">No hay equipos registrados.</div>';
 
+  const riel = container.querySelector(".escudos-riel");
+
+  if (riel) {
+    const items = [...riel.querySelectorAll(".escudo-item")];
+
+    let frame = 0;
+    let arrastrando = false;
+    let inicioX = 0;
+    let inicioScroll = 0;
+    let movimiento = 0;
+    let cancelarClick = false;
+
+    // EFECTO DE PROFUNDIDAD
+    function actualizarEscudos() {
+      frame = 0;
+
+      const area = riel.getBoundingClientRect();
+
+      if (!area.width) return;
+
+      const centro = area.left + area.width / 2;
+
+      let masCercano = null;
+      let distanciaMinima = Infinity;
+
+      items.forEach(item => {
+        const rect = item.getBoundingClientRect();
+
+        const centroItem = rect.left + rect.width / 2;
+        const distancia = centroItem - centro;
+
+        const distanciaAbsoluta = Math.abs(distancia);
+
+        if (distanciaAbsoluta < distanciaMinima) {
+          distanciaMinima = distanciaAbsoluta;
+          masCercano = item;
+        }
+
+        const progreso = Math.min(
+          distanciaAbsoluta / Math.max(rect.width, 1),
+          3
+        );
+
+        const escala = Math.max(
+          0.48,
+          1.35 - progreso * 0.32
+        );
+
+        const opacidad = Math.max(
+          0.35,
+          1 - progreso * 0.27
+        );
+
+        const giro = Math.min(progreso * 18, 30);
+        const direccion = distancia < 0 ? 1 : -1;
+
+        const escudo = item.querySelector(".escudo-3d");
+
+        escudo.style.transform = `
+          perspective(900px)
+          scale(${escala})
+          rotateY(${giro * direccion}deg)
+        `;
+
+        escudo.style.opacity = String(opacidad);
+
+        item.style.zIndex = String(
+          Math.round(100 - progreso * 20)
+        );
+      });
+
+      items.forEach(item => {
+        item.classList.toggle("central", item === masCercano);
+      });
+    }
+
+    function solicitarActualizacion() {
+      if (!frame) {
+        frame = requestAnimationFrame(actualizarEscudos);
+      }
+    }
+
+    // CENTRAR UN ESCUDO
+    function centrarEscudo(item, suave = true) {
+      const area = riel.getBoundingClientRect();
+      const rect = item.getBoundingClientRect();
+
+      const desplazamiento =
+        rect.left + rect.width / 2 -
+        (area.left + area.width / 2);
+
+      riel.scrollBy({
+        left: desplazamiento,
+        behavior: suave ? "smooth" : "instant"
+      });
+
+      solicitarActualizacion();
+    }
+
+    // DESPLAZAMIENTO
+    riel.addEventListener("scroll", solicitarActualizacion, {
+      passive: true
+    });
+
+    // CLIC EN LOS ESCUDOS
+    items.forEach(item => {
+      item.addEventListener("click", event => {
+        if (cancelarClick) {
+          event.preventDefault();
+          cancelarClick = false;
+          return;
+        }
+
+        centrarEscudo(item);
+      });
+
+      item.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          centrarEscudo(item);
+        }
+
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+
+          const siguiente = item.nextElementSibling;
+
+          if (siguiente) {
+            siguiente.focus({ preventScroll: true });
+            centrarEscudo(siguiente);
+          }
+        }
+
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+
+          const anterior = item.previousElementSibling;
+
+          if (anterior) {
+            anterior.focus({ preventScroll: true });
+            centrarEscudo(anterior);
+          }
+        }
+      });
+    });
+
+    // ARRASTRAR CON EL RATÓN
+    function iniciarArrastre(event) {
+      if (event.pointerType !== "mouse" || event.button !== 0) {
+        return;
+      }
+
+      arrastrando = true;
+      inicioX = event.clientX;
+      inicioScroll = riel.scrollLeft;
+      movimiento = 0;
+      cancelarClick = false;
+    }
+
+    function moverArrastre(event) {
+      if (!arrastrando) return;
+
+      movimiento = event.clientX - inicioX;
+
+      if (Math.abs(movimiento) > 5) {
+        cancelarClick = true;
+
+        riel.classList.add("arrastrando");
+        riel.scrollLeft = inicioScroll - movimiento;
+
+        event.preventDefault();
+      }
+    }
+
+    function terminarArrastre() {
+      if (!arrastrando) return;
+
+      arrastrando = false;
+      riel.classList.remove("arrastrando");
+
+      if (Math.abs(movimiento) > 5) {
+        const central = riel.querySelector(".escudo-item.central");
+
+        if (central) centrarEscudo(central);
+      }
+    }
+
+    riel.addEventListener("pointerdown", iniciarArrastre);
+    window.addEventListener("pointermove", moverArrastre);
+    window.addEventListener("pointerup", terminarArrastre);
+    window.addEventListener("pointercancel", terminarArrastre);
+
+    // ADAPTAR AL TAMAÑO DE LA PANTALLA
+    const observer = new ResizeObserver(() => {
+      solicitarActualizacion();
+    });
+
+    observer.observe(riel);
+
+    // CENTRAR EL PRIMER ESCUDO
+    const inicioFrame = requestAnimationFrame(() => {
+      if (items.length && riel.clientWidth) {
+        centrarEscudo(items[0], false);
+        actualizarEscudos();
+      }
+    });
+
+    // LIMPIAR EVENTOS AL ACTUALIZAR LOS EQUIPOS
+    limpiarRiel = () => {
+      cancelAnimationFrame(inicioFrame);
+      cancelAnimationFrame(frame);
+
+      observer.disconnect();
+
+      riel.removeEventListener("scroll", solicitarActualizacion);
+      riel.removeEventListener("pointerdown", iniciarArrastre);
+
+      window.removeEventListener("pointermove", moverArrastre);
+      window.removeEventListener("pointerup", terminarArrastre);
+      window.removeEventListener("pointercancel", terminarArrastre);
+    };
+  }
+
+  // SELECTORES DE ADMINISTRACIÓN
   const options =
     '<option value="">Seleccionar equipo</option>' +
     state.equipos.map(team => `
-      <option value="${team.id}">
+      <option value="${safe(team.id)}">
         ${safe(team.nombre)} (${safe(category(team))})
       </option>
     `).join("");
 
   ["jugEquipo", "parLocal", "parVisitante"].forEach(id => {
-    $(id).innerHTML = options;
+    const select = $(id);
+
+    if (select) select.innerHTML = options;
   });
 }
 
@@ -162,7 +391,7 @@ export function renderPlayers() {
   $("golJugador").innerHTML =
     '<option value="">Seleccionar jugador</option>' +
     state.jugadores.map(player => `
-      <option value="${player.id}">
+      <option value="${safe(player.id)}">
         ${safe(player.nombre)}
       </option>
     `).join("");
@@ -189,8 +418,8 @@ export function renderMatches() {
             ${matchTeam(match.equipo_local_id)}
 
             <div class="score">
-              ${match.goles_local ?? "—"} :
-              ${match.goles_visitante ?? "—"}
+              ${safe(match.goles_local ?? "—")} :
+              ${safe(match.goles_visitante ?? "—")}
             </div>
 
             ${matchTeam(match.equipo_visitante_id)}
@@ -206,7 +435,7 @@ export function renderMatches() {
   const options =
     '<option value="">Seleccionar partido</option>' +
     state.partidos.map(match => `
-      <option value="${match.id}">
+      <option value="${safe(match.id)}">
         ${safe(teamName(match.equipo_local_id))}
         vs
         ${safe(teamName(match.equipo_visitante_id))}
@@ -461,8 +690,8 @@ export function renderDeleteOptions() {
   $("eliminarId").innerHTML =
     '<option value="">Seleccionar registro</option>' +
     records.map(([id, name]) => `
-      <option value="${id}">
-        ${safe(name)} (#${id})
+      <option value="${safe(id)}">
+        ${safe(name)} (#${safe(id)})
       </option>
     `).join("");
 }
