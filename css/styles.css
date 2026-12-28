@@ -1073,3 +1073,54 @@ footer strong {
   }
 }
 
+/* =====================================
+   NAVEGACIÓN POR VENTANAS
+===================================== */
+
+/* Ocultar las vistas que no están activas */
+[hidden] {
+  display: none !important;
+}
+
+/* Sección activa */
+.section:not([hidden]) {
+  display: block;
+  animation: aparecerVista .3s ease;
+}
+
+/* Animación */
+@keyframes aparecerVista {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Opción activa de navegación */
+nav a.active {
+  color: var(--gold);
+  background: var(--panel);
+  border: 1px solid var(--gold);
+}
+
+/* Navegación móvil */
+@media(max-width: 850px) {
+  nav {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+  }
+
+  nav a {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
