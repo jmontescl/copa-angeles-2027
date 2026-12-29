@@ -1,3 +1,4 @@
+
 import { db } from "./config.js";
 
 export const state = {
@@ -8,38 +9,66 @@ export const state = {
   goles: []
 };
 
+// EQUIPOS
 export async function loadEquipos() {
-  const { data, error } = await db.from("equipos").select("*").order("id");
+  const { data, error } = await db
+    .from("equipos")
+    .select("*")
+    .order("id");
+
   if (error) throw error;
+
   state.equipos = data || [];
 }
 
+// JUGADORES
 export async function loadJugadores() {
-  const { data, error } = await db.from("jugadores").select("*").order("nombre");
+  const { data, error } = await db
+    .from("jugadores")
+    .select("*")
+    .order("nombre");
+
   if (error) throw error;
+
   state.jugadores = data || [];
 }
 
+// PARTIDOS
 export async function loadPartidos() {
-  const { data, error } = await db.from("partidos").select("*").order("fecha", { ascending: true });
+  const { data, error } = await db
+    .from("partidos")
+    .select("*")
+    .order("fecha", { ascending: true });
+
   if (error) throw error;
+
   state.partidos = data || [];
 }
 
+// POSICIONES
 export async function loadPosiciones() {
-  const { data, error } = await db.from("vista_tabla_posiciones").select("*");
+  const { data, error } = await db
+    .from("tabla_posiciones")
+    .select("*");
+
   if (error) throw error;
+
   state.posiciones = data || [];
 }
 
+// GOLEADORES
 export async function loadGoles() {
-  const { data, error } = await db.from("goleadores").select("jugador_id,goles");
+  const { data, error } = await db
+    .from("goleadores")
+    .select("jugador_id,goles");
+
   if (error) throw error;
+
   state.goles = data || [];
 }
 
+// CARGAR TODOS LOS DATOS
 export async function loadAllData() {
-  // Se cargan primero los equipos porque jugadores, partidos y posiciones los utilizan.
   await loadEquipos();
   await loadJugadores();
   await loadPartidos();
