@@ -1,3 +1,4 @@
+
 import { db } from "./config.js";
 import { state, loadAllData } from "./data.js";
 import { renderAll } from "./render.js";
@@ -610,62 +611,111 @@ async function getTeamPlayers(teamId) {
 }
 
 // ======================================
-// ELIMINAR EQUIPO Y SUS JUGADORES
-// SIN BORRAR LOS PARTIDOS
+// ELIMINAR EQUIPO Y TODA SU INFORMACIÓN
 // ======================================
 
 async function deleteTeam(teamId, players) {
 
-  // Obtener únicamente los IDs de los jugadores
-  // que pertenecen al equipo seleccionado.
-
   const playerIds = players.map(player => player.id);
 
-  // 1. Eliminar los goles únicamente de esos jugadores.
-  // NO se eliminan los goles de otros jugadores.
+  // 1. BUSCAR TODOS LOS PARTIDOS DEL EQUIPO
+
+  const { data: matches, error: matchesError } = await db
+    .from("partidos")
+    .select("id")
+    .or(
+      `equipo_local_id.eq.${teamId},equipo_visitante_id.eq.${teamId}`
+    );
+
+  if (matchesError) throw matchesError;
+
+  const matchIds = (matches || []).map(match => match.id);
+
+  // 2. ELIMINAR GOLES DE LOS PARTIDOS
+
+  if (matchIds.length > 0) {
+
+    const { error: goalsMatchError } = await db
+      .from("goleadores")
+      .delete()
+      .in("partido_id", matchIds);
+
+    if (goalsMatchError) throw goalsMatchError;
+
+  }
+
+  // 3. ELIMINAR GOLES DE LOS JUGADORES
 
   if (playerIds.length > 0) {
-    const { error: goalsError } = await db
+
+    const { error: goalsPlayerError } = await db
       .from("goleadores")
       .delete()
       .in("jugador_id", playerIds);
 
-    if (goalsError) throw goalsError;
+    if (goalsPlayerError) throw goalsPlayerError;
 
-    // 2. Eliminar únicamente esos jugadores.
+  }
 
-    const { data: deletedPlayers, error: playersError } =
+  // 4. ELIMINAR PARTIDOS DEL EQUIPO
+
+  if (matchIds.length > 0) {
+
+    const { data: deletedMatches, error: deleteMatchesError } =
+      await db
+        .from("partidos")
+        .delete()
+        .in("id", matchIds)
+        .select("id");
+
+    if (deleteMatchesError) throw deleteMatchesError;
+
+    if ((deletedMatches || []).length !== matchIds.length) {
+      throw new Error(
+        "No se pudieron eliminar todos los partidos del equipo. Revisa los permisos de Supabase."
+      );
+    }
+
+  }
+
+  // 5. ELIMINAR JUGADORES DEL EQUIPO
+
+  if (playerIds.length > 0) {
+
+    const { data: deletedPlayers, error: deletePlayersError } =
       await db
         .from("jugadores")
         .delete()
         .in("id", playerIds)
         .select("id");
 
-    if (playersError) throw playersError;
+    if (deletePlayersError) throw deletePlayersError;
 
-    if (deletedPlayers?.length !== playerIds.length) {
+    if ((deletedPlayers || []).length !== playerIds.length) {
       throw new Error(
         "No se pudieron eliminar todos los jugadores del equipo. Revisa los permisos de Supabase."
       );
     }
+
   }
 
-  // 3. Eliminar solamente el equipo seleccionado.
-  // Los partidos no se eliminan.
+  // 6. ELIMINAR EL EQUIPO
 
-  const { data, error } = await db
-    .from("equipos")
-    .delete()
-    .eq("id", teamId)
-    .select("id");
+  const { data: deletedTeam, error: deleteTeamError } =
+    await db
+      .from("equipos")
+      .delete()
+      .eq("id", teamId)
+      .select("id");
 
-  if (error) throw error;
+  if (deleteTeamError) throw deleteTeamError;
 
-  if (!data?.length) {
+  if (!deletedTeam?.length) {
     throw new Error(
       "No se pudo eliminar el equipo. Revisa los permisos de Supabase."
     );
   }
+
 }
 
 // ======================================
@@ -705,6 +755,7 @@ export async function deleteRecord() {
     // CONFIRMACIÓN PARA ELIMINAR EQUIPO
 
     if (table === "equipos") {
+
       const team = state.equipos.find(
         item => String(item.id) === String(id)
       );
@@ -714,15 +765,15 @@ export async function deleteRecord() {
       message =
         `¿Seguro que deseas eliminar el equipo "${team?.nombre || id}"?\n\n` +
 
-        `Se eliminarán únicamente:\n` +
-        `• ${players.length} jugador(es) de ese equipo.\n` +
-        `• Los goles registrados por esos jugadores.\n` +
-        `• El equipo seleccionado.\n\n` +
+        `Se eliminarán:\n` +
+        `• El equipo seleccionado.\n` +
+        `• Sus ${players.length} jugador(es).\n` +
+        `• Los goles de esos jugadores.\n` +
+        `• Todos sus partidos programados y finalizados.\n` +
+        `• Los goles asociados a esos partidos.\n` +
+        `• Su aparición en la tabla de posiciones.\n\n` +
 
-        `Se conservarán:\n` +
-        `• Todos los partidos registrados.\n` +
-        `• Los goles de los jugadores de otros equipos.\n` +
-        `• Los demás registros de goleadores.\n\n` +
+        `Los demás equipos y sus estadísticas se conservarán.\n\n` +
 
         `Esta acción no se puede deshacer.`;
     }
@@ -740,6 +791,7 @@ export async function deleteRecord() {
     // CONFIRMACIÓN PARA ELIMINAR JUGADOR
 
     if (table === "jugadores") {
+
       const player = state.jugadores.find(
         item => String(item.id) === String(id)
       );
