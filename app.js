@@ -1,196 +1,271 @@
+
 import { db } from "./config.js";
 import { loadAllData } from "./data.js";
 
 import {
-renderAll,
-renderPlayers,
-renderStandings,
-renderScorers,
-renderDeleteOptions
+  renderAll,
+  renderPlayers,
+  renderStandings,
+  renderScorers,
+  renderDeleteOptions
 } from "./render.js";
 
 import { $, showError } from "./utils.js";
 
 import {
-setSession,
-login,
-logout,
-saveTeam,
-savePlayer,
-saveMatch,
-saveResult,
-updateGoalPlayers,
-saveGoals,
-deleteRecord
+  setSession,
+  login,
+  logout,
+  saveTeam,
+  savePlayer,
+  saveMatch,
+  saveResult,
+  updateGoalPlayers,
+  saveGoals,
+  deleteRecord
 } from "./admin.js";
 
-// NAVEGACIÓN ENTRE VENTANAS
-function showView(viewId, updateUrl = true) {
-const validViews = [
-"inicio",
-"escuelas",
-"equipos",
-"jugadores",
-"partidos",
-"posiciones",
-"goleadores",
-"administracion"
+// ======================================
+// NAVEGACIÓN
+// ======================================
+
+const VISTAS = [
+  "inicio",
+  "escuelas",
+  "equipos",
+  "jugadores",
+  "partidos",
+  "posiciones",
+  "goleadores",
+  "administracion"
 ];
 
-if (!validViews.includes(viewId)) {
-viewId = "inicio";
+function showView(viewId, updateUrl = true) {
+
+  if (!VISTAS.includes(viewId)) {
+    viewId = "inicio";
+  }
+
+  // Ocultar todas las secciones
+  document.querySelectorAll(".section").forEach(section => {
+    section.hidden = true;
+  });
+
+  // Ocultar inicio
+  const hero = document.querySelector(".hero");
+  const stats = document.querySelector(".stats");
+
+  if (hero) hero.hidden = viewId !== "inicio";
+  if (stats) stats.hidden = viewId !== "inicio";
+
+  // Mostrar ventana seleccionada
+  if (viewId !== "inicio") {
+    const section = document.getElementById(viewId);
+
+    if (section) {
+      section.hidden = false;
+    }
+  }
+
+  // Actualizar menú
+  document.querySelectorAll("nav a").forEach(link => {
+    link.classList.toggle(
+      "active",
+      link.getAttribute("href") === `#${viewId}`
+    );
+  });
+
+  // Actualizar dirección
+  if (updateUrl) {
+    history.replaceState(null, "", `#${viewId}`);
+  }
+
+  window.scrollTo({
+    top: 0,
+    behavior: "auto"
+  });
 }
 
-// Ocultar todas las secciones
-document.querySelectorAll(".section").forEach(section => {
-section.hidden = true;
-});
+// ======================================
+// CONECTAR NAVEGACIÓN
+// ======================================
 
-document.querySelector(".hero").hidden = true;
-document.querySelector(".stats").hidden = true;
+function connectNavigation() {
 
-// Mostrar la vista seleccionada
-if (viewId === "inicio") {
-document.querySelector(".hero").hidden = false;
-document.querySelector(".stats").hidden = false;
-} else {
-const selectedSection = document.getElementById(viewId);
+  // Todos los enlaces que llevan a una ventana
+  document.addEventListener("click", event => {
 
-if (selectedSection) {  
-  selectedSection.hidden = false;  
+    const link = event.target.closest('a[href^="#"]');
+
+    if (!link) return;
+
+    const viewId = link.getAttribute("href").substring(1);
+
+    if (!VISTAS.includes(viewId)) return;
+
+    event.preventDefault();
+
+    showView(viewId);
+  });
+
+  // Permitir navegar usando atrás y adelante
+  window.addEventListener("hashchange", () => {
+    const viewId = location.hash.substring(1) || "inicio";
+    showView(viewId, false);
+  });
 }
 
+// ======================================
+// CONECTAR BOTONES
+// ======================================
+
+function conectar(id, evento, funcion) {
+
+  const elemento = $(id);
+
+  if (!elemento) {
+    console.warn(`No se encontró el elemento: ${id}`);
+    return;
+  }
+
+  elemento.addEventListener(evento, funcion);
 }
 
-// Marcar opción activa
-document.querySelectorAll("nav a").forEach(link => {
-link.classList.toggle(
-"active",
-link.getAttribute("href") === #${viewId}
-);
-});
-
-// Actualizar dirección sin recargar
-if (updateUrl) {
-history.replaceState(null, "", #${viewId});
-}
-
-window.scrollTo({
-top: 0,
-behavior: "smooth"
-});
-}
-
-// CONECTAR EVENTOS
 function connectEvents() {
 
-// Navegación
-document.querySelectorAll("nav a[href^='#']").forEach(link => {
-link.addEventListener("click", event => {
-event.preventDefault();
+  // FILTROS
+  conectar("filtroJugadores", "change", renderPlayers);
+  conectar("filtroPosiciones", "change", renderStandings);
+  conectar("filtroGoleadores", "change", renderScorers);
 
-const viewId = link.getAttribute("href").substring(1);  
+  // ADMINISTRACIÓN
+  conectar("btnLogin", "click", login);
+  conectar("btnLogout", "click", logout);
 
-  showView(viewId);  
-});
+  // EQUIPOS
+  conectar("btnGuardarEquipo", "click", saveTeam);
 
-});
+  // JUGADORES
+  conectar("btnGuardarJugador", "click", savePlayer);
 
-// Filtros
-$("filtroJugadores").addEventListener("change", renderPlayers);
-$("filtroPosiciones").addEventListener("change", renderStandings);
+  // PARTIDOS
+  conectar("btnGuardarPartido", "click", saveMatch);
 
-const filtroGoleadores = $("filtroGoleadores");
+  // RESULTADOS
+  conectar("btnGuardarResultado", "click", saveResult);
 
-if (filtroGoleadores) {
-filtroGoleadores.addEventListener("change", renderScorers);
+  // GOLEADORES
+  conectar("golPartido", "change", updateGoalPlayers);
+  conectar("btnGuardarGoles", "click", saveGoals);
+
+  // ELIMINAR REGISTROS
+  conectar("eliminarTipo", "change", renderDeleteOptions);
+  conectar("btnEliminar", "click", deleteRecord);
+
+  // ====================================
+  // VISTA PREVIA DEL ESCUDO
+  // ====================================
+
+  conectar("eqEscudoArchivo", "change", event => {
+
+    const file = event.target.files[0];
+    const preview = $("previewEscudo");
+
+    if (!preview) return;
+
+    preview.innerHTML = "";
+
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/png",
+      "image/jpeg",
+      "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      event.target.value = "";
+      alert("Selecciona una imagen PNG, JPG o WEBP.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      event.target.value = "";
+      alert("La imagen no puede superar los 5 MB.");
+      return;
+    }
+
+    const image = document.createElement("img");
+
+    image.alt = "Vista previa del escudo";
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      image.src = reader.result;
+      preview.appendChild(image);
+    };
+
+    reader.onerror = () => {
+      alert("No se pudo leer la imagen.");
+    };
+
+    reader.readAsDataURL(file);
+  });
 }
 
-// Administración
-$("btnLogin").addEventListener("click", login);
-$("btnLogout").addEventListener("click", logout);
-
-$("btnGuardarEquipo").addEventListener("click", saveTeam);
-$("btnGuardarJugador").addEventListener("click", savePlayer);
-$("btnGuardarPartido").addEventListener("click", saveMatch);
-$("btnGuardarResultado").addEventListener("click", saveResult);
-
-$("golPartido").addEventListener("change", updateGoalPlayers);
-$("btnGuardarGoles").addEventListener("click", saveGoals);
-
-$("eliminarTipo").addEventListener("change", renderDeleteOptions);
-$("btnEliminar").addEventListener("click", deleteRecord);
-
-// VISTA PREVIA DEL ESCUDO
-$("eqEscudoArchivo").addEventListener("change", event => {
-const file = event.target.files[0];
-const preview = $("previewEscudo");
-
-if (!preview) return;  
-
-preview.innerHTML = "";  
-
-if (!file) return;  
-
-const allowedTypes = [  
-  "image/png",  
-  "image/jpeg",  
-  "image/webp"  
-];  
-
-if (!allowedTypes.includes(file.type)) {  
-  event.target.value = "";  
-  alert("Selecciona una imagen PNG, JPG o WEBP.");  
-  return;  
-}  
-
-if (file.size > 5 * 1024 * 1024) {  
-  event.target.value = "";  
-  alert("La imagen no puede superar los 5 MB.");  
-  return;  
-}  
-
-const image = document.createElement("img");  
-image.alt = "Vista previa del escudo";  
-
-const reader = new FileReader();  
-
-reader.onload = () => {  
-  image.src = reader.result;  
-  preview.appendChild(image);  
-};  
-
-reader.readAsDataURL(file);
-
-});
-}
-
+// ======================================
 // INICIAR APLICACIÓN
+// ======================================
+
 async function startApp() {
-connectEvents();
 
-// Abrir Inicio o la vista indicada en la dirección
-const initialView = location.hash.replace("#", "") || "inicio";
-showView(initialView, false);
+  // Primero conectar navegación
+  connectNavigation();
 
-db.auth.onAuthStateChange((_event, session) => {
-setSession(session);
-});
+  // Conectar botones
+  connectEvents();
 
-try {
-const { data, error } = await db.auth.getSession();
+  // Mostrar ventana inicial
+  const initialView =
+    location.hash.substring(1) || "inicio";
 
-if (error) throw error;  
+  showView(initialView, false);
 
-setSession(data.session);  
+  // Comprobar sesión
+  try {
 
-await loadAllData();  
+    const { data, error } = await db.auth.getSession();
 
-renderAll();
+    if (error) throw error;
 
-} catch (error) {
-showError(error);
+    setSession(data.session);
+
+    db.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
+
+    // Cargar información
+    await loadAllData();
+
+    // Actualizar página
+    renderAll();
+
+    console.log("COPA ÁNGELES: datos cargados correctamente.");
+
+  } catch (error) {
+
+    console.error(
+      "Error al iniciar COPA ÁNGELES:",
+      error
+    );
+
+    showError(error);
+  }
 }
-}
+
+// ======================================
+// EJECUTAR
+// ======================================
 
 startApp();
