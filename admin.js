@@ -611,14 +611,15 @@ async function getTeamPlayers(teamId) {
 }
 
 // ======================================
-// ELIMINAR EQUIPO Y TODA SU INFORMACIÓN
+// ELIMINAR EQUIPO CONSERVANDO GOLES
+// DE LOS JUGADORES CONTRARIOS
 // ======================================
 
 async function deleteTeam(teamId, players) {
 
-  const playerIds = players.map(player => player.id);
+  const playerIds = players.map(player => Number(player.id));
 
-  // 1. BUSCAR TODOS LOS PARTIDOS DEL EQUIPO
+  // 1. BUSCAR LOS PARTIDOS DEL EQUIPO
 
   const { data: matches, error: matchesError } = await db
     .from("partidos")
@@ -631,91 +632,97 @@ async function deleteTeam(teamId, players) {
 
   const matchIds = (matches || []).map(match => match.id);
 
-  // 2. ELIMINAR GOLES DE LOS PARTIDOS
+  // 2. DESVINCULAR LOS GOLES DE LOS JUGADORES CONTRARIOS
+  // Sus goles se conservan, pero partido_id pasa a NULL.
 
   if (matchIds.length > 0) {
 
-    const { error: goalsMatchError } = await db
+    let query = db
       .from("goleadores")
-      .delete()
+      .update({ partido_id: null })
       .in("partido_id", matchIds);
 
-    if (goalsMatchError) throw goalsMatchError;
+    // Excluir los goles de los jugadores del equipo eliminado.
 
+    if (playerIds.length > 0) {
+      query = query.not(
+        "jugador_id",
+        "in",
+        `(${playerIds.join(",")})`
+      );
+    }
+
+    const { error } = await query;
+
+    if (error) throw error;
   }
 
-  // 3. ELIMINAR GOLES DE LOS JUGADORES
+  // 3. ELIMINAR SOLAMENTE LOS GOLES
+  // DE LOS JUGADORES DEL EQUIPO ELIMINADO.
 
   if (playerIds.length > 0) {
 
-    const { error: goalsPlayerError } = await db
+    const { error } = await db
       .from("goleadores")
       .delete()
       .in("jugador_id", playerIds);
 
-    if (goalsPlayerError) throw goalsPlayerError;
-
+    if (error) throw error;
   }
 
-  // 4. ELIMINAR PARTIDOS DEL EQUIPO
+  // 4. ELIMINAR LOS PARTIDOS DEL EQUIPO.
 
   if (matchIds.length > 0) {
 
-    const { data: deletedMatches, error: deleteMatchesError } =
-      await db
-        .from("partidos")
-        .delete()
-        .in("id", matchIds)
-        .select("id");
+    const { data, error } = await db
+      .from("partidos")
+      .delete()
+      .in("id", matchIds)
+      .select("id");
 
-    if (deleteMatchesError) throw deleteMatchesError;
+    if (error) throw error;
 
-    if ((deletedMatches || []).length !== matchIds.length) {
+    if ((data || []).length !== matchIds.length) {
       throw new Error(
-        "No se pudieron eliminar todos los partidos del equipo. Revisa los permisos de Supabase."
+        "No se pudieron eliminar todos los partidos del equipo. Revisa los permisos."
       );
     }
-
   }
 
-  // 5. ELIMINAR JUGADORES DEL EQUIPO
+  // 5. ELIMINAR LOS JUGADORES DEL EQUIPO.
 
   if (playerIds.length > 0) {
 
-    const { data: deletedPlayers, error: deletePlayersError } =
-      await db
-        .from("jugadores")
-        .delete()
-        .in("id", playerIds)
-        .select("id");
-
-    if (deletePlayersError) throw deletePlayersError;
-
-    if ((deletedPlayers || []).length !== playerIds.length) {
-      throw new Error(
-        "No se pudieron eliminar todos los jugadores del equipo. Revisa los permisos de Supabase."
-      );
-    }
-
-  }
-
-  // 6. ELIMINAR EL EQUIPO
-
-  const { data: deletedTeam, error: deleteTeamError } =
-    await db
-      .from("equipos")
+    const { data, error } = await db
+      .from("jugadores")
       .delete()
-      .eq("id", teamId)
+      .in("id", playerIds)
       .select("id");
 
-  if (deleteTeamError) throw deleteTeamError;
+    if (error) throw error;
 
-  if (!deletedTeam?.length) {
+    if ((data || []).length !== playerIds.length) {
+      throw new Error(
+        "No se pudieron eliminar todos los jugadores del equipo. Revisa los permisos."
+      );
+    }
+  }
+
+  // 6. ELIMINAR EL EQUIPO.
+
+  const { data, error } = await db
+    .from("equipos")
+    .delete()
+    .eq("id", teamId)
+    .select("id");
+
+  if (error) throw error;
+
+  if (!data?.length) {
     throw new Error(
       "No se pudo eliminar el equipo. Revisa los permisos de Supabase."
     );
   }
-
 }
 
 // ======================================
@@ -769,10 +776,9 @@ export async function deleteRecord() {
         `• El equipo seleccionado.\n` +
         `• Sus ${players.length} jugador(es).\n` +
         `• Los goles de esos jugadores.\n` +
-        `• Todos sus partidos programados y finalizados.\n` +
-        `• Los goles asociados a esos partidos.\n` +
-        `• Su aparición en la tabla de posiciones.\n\n` +
+        `• Todos sus partidos programados y finalizados.\n\n` +
 
+        `Se conservarán los goles de los jugadores contrarios.\n` +
         `Los demás equipos y sus estadísticas se conservarán.\n\n` +
 
         `Esta acción no se puede deshacer.`;
