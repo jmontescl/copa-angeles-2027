@@ -9,7 +9,10 @@ export const state = {
   goles: []
 };
 
+// ======================================
 // EQUIPOS
+// ======================================
+
 export async function loadEquipos() {
   const { data, error } = await db
     .from("equipos")
@@ -21,7 +24,10 @@ export async function loadEquipos() {
   state.equipos = data || [];
 }
 
+// ======================================
 // JUGADORES
+// ======================================
+
 export async function loadJugadores() {
   const { data, error } = await db
     .from("jugadores")
@@ -33,7 +39,10 @@ export async function loadJugadores() {
   state.jugadores = data || [];
 }
 
+// ======================================
 // PARTIDOS
+// ======================================
+
 export async function loadPartidos() {
   const { data, error } = await db
     .from("partidos")
@@ -45,18 +54,25 @@ export async function loadPartidos() {
   state.partidos = data || [];
 }
 
+// ======================================
 // POSICIONES
+// ======================================
+
 export async function loadPosiciones() {
   const { data, error } = await db
-    .from("tabla_posiciones")
-    .select("*");
+    .from("vista_tabla_posiciones")
+    .select("*")
+    .order("puntos", { ascending: false });
 
   if (error) throw error;
 
   state.posiciones = data || [];
 }
 
+// ======================================
 // GOLEADORES
+// ======================================
+
 export async function loadGoles() {
   const { data, error } = await db
     .from("goleadores")
@@ -67,11 +83,16 @@ export async function loadGoles() {
   state.goles = data || [];
 }
 
+// ======================================
 // CARGAR TODOS LOS DATOS
+// ======================================
+
 export async function loadAllData() {
-  await loadEquipos();
-  await loadJugadores();
-  await loadPartidos();
-  await loadPosiciones();
-  await loadGoles();
+  await Promise.all([
+    loadEquipos(),
+    loadJugadores(),
+    loadPartidos(),
+    loadPosiciones(),
+    loadGoles()
+  ]);
 }
