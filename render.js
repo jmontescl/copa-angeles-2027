@@ -1,5 +1,10 @@
+
 import { state } from "./data.js";
 import { $, safe, category, getValue, prettyDate } from "./utils.js";
+
+// ==============================
+// EQUIPOS
+// ==============================
 
 export function teamName(id) {
   return state.equipos.find(
@@ -13,7 +18,10 @@ export function teamForPlayer(player) {
   );
 }
 
+// ==============================
 // ESCUDOS
+// ==============================
+
 function teamCrest(team, className = "team-crest") {
   if (team?.escudo_url) {
     return `
@@ -28,7 +36,10 @@ function teamCrest(team, className = "team-crest") {
   return `<div class="${className}-placeholder">⚽</div>`;
 }
 
+// ==============================
 // FOTOGRAFÍAS
+// ==============================
+
 function playerPhoto(player) {
   if (player?.foto_url) {
     return `
@@ -43,7 +54,10 @@ function playerPhoto(player) {
   return `<div class="scorer-photo-placeholder">👤</div>`;
 }
 
+// ==============================
 // PARTIDOS
+// ==============================
+
 function matchTeam(teamId) {
   const team = state.equipos.find(
     item => String(item.id) === String(teamId)
@@ -59,7 +73,10 @@ function matchTeam(teamId) {
   `;
 }
 
+// ==============================
 // ESCUELAS
+// ==============================
+
 export function renderSchools() {
   const groups = new Map();
 
@@ -90,7 +107,10 @@ export function renderSchools() {
     : '<div class="empty">Todavía no hay escuelas registradas.</div>';
 }
 
-// EQUIPOS: RIEL ANIMADO DE ESCUDOS
+// ==============================
+// EQUIPOS
+// ==============================
+
 export function renderTeams() {
   $("totalEquipos").textContent = state.equipos.length;
 
@@ -125,7 +145,10 @@ export function renderTeams() {
   });
 }
 
-// ANIMACIÓN 3D DE LOS ESCUDOS
+// ==============================
+// ANIMACIÓN DE ESCUDOS
+// ==============================
+
 let animacionEscudos = null;
 let limpiarRiel = null;
 
@@ -187,7 +210,10 @@ function iniciarRielEscudos() {
 
     posicion = Math.max(
       rango.min,
-      Math.min(rango.max, inicioPosicion + evento.clientX - inicioX)
+      Math.min(
+        rango.max,
+        inicioPosicion + evento.clientX - inicioX
+      )
     );
   }
 
@@ -277,7 +303,10 @@ function iniciarRielEscudos() {
   animacionEscudos = requestAnimationFrame(animar);
 }
 
+// ==============================
 // JUGADORES
+// ==============================
+
 export function renderPlayers() {
   $("totalJugadores").textContent = state.jugadores.length;
 
@@ -307,7 +336,10 @@ export function renderPlayers() {
     `).join("");
 }
 
+// ==============================
 // PARTIDOS
+// ==============================
+
 export function renderMatches() {
   $("totalPartidos").textContent = state.partidos.length;
 
@@ -356,7 +388,10 @@ export function renderMatches() {
   $("golPartido").innerHTML = options;
 }
 
+// ==============================
 // POSICIONES
+// ==============================
+
 export function renderStandings() {
   const filter = $("filtroPosiciones").value;
 
@@ -438,7 +473,10 @@ export function renderStandings() {
     : '<tr><td colspan="11">No hay posiciones disponibles.</td></tr>';
 }
 
-// GOLEADORES CON PODIO
+// ==============================
+// GOLEADORES
+// ==============================
+
 export function renderScorers() {
   const container = $("listaGoleadores");
   const filterElement = $("filtroGoleadores");
@@ -510,9 +548,7 @@ export function renderScorers() {
     <div class="scorers-podium">
       ${podium.map((item, index) => `
         <article class="podium-card podium-${positions[index]}">
-          <div class="podium-medal">
-            ${medals[index]}
-          </div>
+          <div class="podium-medal">${medals[index]}</div>
 
           <div class="podium-photo">
             ${playerPhoto(item.player)}
@@ -565,7 +601,10 @@ export function renderScorers() {
   `;
 }
 
+// ==============================
 // RENDERIZAR TODO
+// ==============================
+
 export function renderAll() {
   renderSchools();
   renderTeams();
@@ -576,7 +615,10 @@ export function renderAll() {
   renderDeleteOptions();
 }
 
+// ==============================
 // ELIMINAR REGISTROS
+// ==============================
+
 export function renderDeleteOptions() {
   const type = $("eliminarTipo").value;
 
