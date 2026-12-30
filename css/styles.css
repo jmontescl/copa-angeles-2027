@@ -1163,3 +1163,155 @@ footer strong {
   }
 
 }
+/* TABLA DE POSICIONES */
+
+.pos-row {
+  transition: background .2s;
+}
+
+.pos-row.oro {
+  background: rgba(216,180,90,.16);
+}
+
+.pos-row.plata {
+  background: rgba(192,200,210,.12);
+}
+
+.pos-row.bronce {
+  background: rgba(185,121,73,.15);
+}
+
+.pos-row:hover {
+  background: rgba(216,180,90,.23);
+}
+
+.pos-team {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.pos-crest,
+.pos-crest-placeholder {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.pos-crest-placeholder {
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+}
+
+.pos-rank {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.pos-category {
+  background: rgba(255,255,255,.06);
+  padding: 5px 10px;
+  border-radius: 20px;
+}
+
+.pos-points {
+  display: inline-block;
+  min-width: 42px;
+  padding: 7px 12px;
+  background: var(--gold);
+  color: #142017;
+  border-radius: 9px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+@media(max-width: 550px) {
+  .pos-crest,
+  .pos-crest-placeholder {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pos-team {
+    gap: 6px;
+  }
+}
+/* TABLA DE POSICIONES */
+
+.pos-row {
+  transition: background .2s;
+}
+
+.pos-row.oro {
+  background: rgba(216,180,90,.16);
+}
+
+.pos-row.plata {
+  background: rgba(192,200,210,.12);
+}
+
+.pos-row.bronce {
+  background: rgba(185,121,73,.15);
+}
+
+.pos-row:hover {
+  background: rgba(216,180,90,.23);
+}
+
+.pos-team {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.pos-crest,
+.pos-crest-placeholder {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.pos-crest-placeholder {
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+}
+
+.pos-rank {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.pos-category {
+  background: rgba(255,255,255,.06);
+  padding: 5px 10px;
+  border-radius: 20px;
+}
+
+.pos-points {
+  display: inline-block;
+  min-width: 42px;
+  padding: 7px 12px;
+  background: var(--gold);
+  color: #142017;
+  border-radius: 9px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+@media(max-width: 550px) {
+  .pos-crest,
+  .pos-crest-placeholder {
+    width: 30px;
+    height: 30px;
+  }
+
+  .pos-team {
+    gap: 6px;
+  }
+}
