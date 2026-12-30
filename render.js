@@ -347,6 +347,7 @@ export function renderMatches() {
         <div class="match">
           <div class="match-top">
             <span>${safe(prettyDate(match.fecha))}</span>
+
             <span class="status ${
               (match.estado || "").toLowerCase() === "finalizado"
                 ? "finalizado" : ""
@@ -455,30 +456,28 @@ export function renderStandings() {
     b.pts - a.pts || b.dg - a.dg || b.gf - a.gf
   );
 
-  const tbody = $("tablaPosiciones");
+  const medals = ["🥇", "🥈", "🥉"];
+  const ranks = ["oro", "plata", "bronce"];
 
-  tbody.innerHTML = rows.length
+  $("tablaPosiciones").innerHTML = rows.length
     ? rows.map((row, i) => `
-        <tr class="standing-row ${i === 0 ? "standing-leader" : ""}">
+        <tr class="pos-row ${ranks[i] || ""}">
 
           <td>
-            <span class="standing-rank">
-              ${i + 1}
+            <span class="pos-rank">
+              ${medals[i] || i + 1}
             </span>
           </td>
 
           <td>
-            <div class="standing-team">
-              ${teamCrest(row.team, "standing-crest")}
-
-              <span class="standing-name">
-                ${safe(row.name)}
-              </span>
+            <div class="pos-team">
+              ${teamCrest(row.team, "pos-crest")}
+              <strong>${safe(row.name)}</strong>
             </div>
           </td>
 
           <td>
-            <span class="standing-category">
+            <span class="pos-category">
               ${safe(row.category)}
             </span>
           </td>
@@ -489,29 +488,17 @@ export function renderStandings() {
           <td>${row.lost}</td>
           <td>${row.gf}</td>
           <td>${row.gc}</td>
-
-          <td class="${
-            row.dg > 0 ? "dg-positive" :
-            row.dg < 0 ? "dg-negative" : ""
-          }">
-            ${row.dg > 0 ? "+" : ""}${row.dg}
-          </td>
+          <td>${row.dg}</td>
 
           <td>
-            <span class="standing-points">
+            <span class="pos-points">
               ${row.pts}
             </span>
           </td>
 
         </tr>
       `).join("")
-    : `
-      <tr>
-        <td colspan="11">
-          No hay posiciones disponibles.
-        </td>
-      </tr>
-    `;
+    : '<tr><td colspan="11">No hay posiciones disponibles.</td></tr>';
 }
 
 // ==============================
@@ -551,7 +538,7 @@ export function renderScorers() {
 
   const rows = Object.entries(totals).map(([id, goals]) => {
     const player = state.jugadores.find(
-      p => String(p.id) === String(id)
+      p => String(p.id) === id
     );
 
     const team = player ? teamForPlayer(player) : null;
@@ -589,6 +576,7 @@ export function renderScorers() {
     <div class="scorers-podium">
       ${podium.map((item, index) => `
         <article class="podium-card podium-${positions[index]}">
+
           <div class="podium-medal">${medals[index]}</div>
 
           <div class="podium-photo">
@@ -613,6 +601,7 @@ export function renderScorers() {
           <div class="podium-rank">
             ${index + 1}° LUGAR
           </div>
+
         </article>
       `).join("")}
     </div>
@@ -623,6 +612,7 @@ export function renderScorers() {
 
         ${rows.slice(3).map((item, index) => `
           <div class="scorer-list-item">
+
             <span class="scorer-number">${index + 4}</span>
 
             ${playerPhoto(item.player)}
@@ -635,6 +625,7 @@ export function renderScorers() {
             <span class="scorer-list-goals">
               ⚽ ${item.goals}
             </span>
+
           </div>
         `).join("")}
       </div>
