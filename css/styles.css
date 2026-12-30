@@ -1,4 +1,5 @@
 
+
 /* =====================================
    COPA ÁNGELES 2027
 ===================================== */
@@ -1010,4 +1011,155 @@ footer strong {
   .escudo-3d {
     transition: none;
   }
+}
+/* ==============================
+   TABLA DE POSICIONES
+   COPA ÁNGELES 2027
+============================== */
+
+#tablaPosiciones .standing-row {
+  transition: background 0.2s ease;
+}
+
+#tablaPosiciones .standing-row:hover {
+  background: rgba(212, 175, 55, 0.08);
+}
+
+/* Equipo y escudo */
+
+.standing-team {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.standing-crest {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.standing-crest-placeholder {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.standing-name {
+  font-weight: 700;
+}
+
+/* Posición */
+
+.standing-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+/* Primer lugar */
+
+#tablaPosiciones .standing-leader {
+  background: rgba(212, 175, 55, 0.14);
+}
+
+.standing-leader .standing-rank {
+  background: linear-gradient(
+    135deg,
+    #f9df83,
+    #c99a25
+  );
+  color: #17251c;
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.35);
+}
+
+/* Categoría */
+
+.standing-category {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: rgba(128, 128, 128, 0.12);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Puntos */
+
+.standing-points {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: linear-gradient(
+    135deg,
+    #f6d76b,
+    #c89b2b
+  );
+  color: #17251c;
+  font-weight: 800;
+  font-size: 18px;
+}
+
+/* Diferencia de goles */
+
+.dg-positive {
+  color: #22a55b;
+  font-weight: 700;
+}
+
+.dg-negative {
+  color: #e05252;
+  font-weight: 700;
+}
+
+/* Celda del equipo */
+
+#tablaPosiciones td:nth-child(2) {
+  text-align: left;
+}
+
+/* Móviles */
+
+@media (max-width: 768px) {
+
+  .standing-team {
+    gap: 8px;
+  }
+
+  .standing-crest,
+  .standing-crest-placeholder {
+    width: 30px;
+    height: 30px;
+  }
+
+  .standing-name {
+    font-size: 13px;
+  }
+
+  .standing-points {
+    min-width: 32px;
+    height: 28px;
+    font-size: 14px;
+  }
+
+  .standing-rank {
+    width: 25px;
+    height: 25px;
+  }
+
 }
