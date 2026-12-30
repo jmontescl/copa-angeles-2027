@@ -1,4 +1,8 @@
 
+/* =====================================
+   COPA ÁNGELES 2027
+===================================== */
+
 :root {
   --bg: #07130f;
   --panel: #10231b;
@@ -9,6 +13,10 @@
   --muted: #a8b7ae;
   --line: #294237;
 }
+
+/* =====================================
+   CONFIGURACIÓN GENERAL
+===================================== */
 
 * {
   box-sizing: border-box;
@@ -39,7 +47,13 @@ a {
   text-decoration: none;
 }
 
-/* ENCABEZADO */
+[hidden] {
+  display: none !important;
+}
+
+/* =====================================
+   ENCABEZADO Y NAVEGACIÓN
+===================================== */
 
 header {
   background: #07130ff2;
@@ -65,13 +79,12 @@ header {
   gap: 12px;
 }
 
-.logo {
-  width: 65px;
-  height: 65px;
+.brand .logo {
+  width: 75px;
+  height: 75px;
+  min-width: 75px;
   border-radius: 12px;
   overflow: hidden;
-  background: transparent;
-  flex-shrink: 0;
 }
 
 .logo img {
@@ -107,17 +120,21 @@ nav a {
   border-radius: 8px;
 }
 
-nav a:hover {
+nav a:hover,
+nav a.active {
   color: var(--gold);
   background: var(--panel);
 }
 
+nav a.active,
 nav .admin-link {
-  color: var(--gold);
   border: 1px solid var(--gold);
+  color: var(--gold);
 }
 
-/* CONTENEDOR */
+/* =====================================
+   CONTENEDOR Y SECCIONES
+===================================== */
 
 .container {
   max-width: 1200px;
@@ -125,7 +142,54 @@ nav .admin-link {
   padding: 28px 20px;
 }
 
-/* PORTADA */
+.section {
+  margin: 48px 0;
+  scroll-margin-top: 100px;
+}
+
+.section:not([hidden]) {
+  display: block;
+  animation: aparecerVista .3s ease;
+}
+
+@keyframes aparecerVista {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.section-heading {
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  font-size: 25px;
+}
+
+.section-heading p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.section-heading h2 span {
+  color: var(--gold);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+/* =====================================
+   PORTADA
+===================================== */
 
 .hero {
   min-height: 370px;
@@ -141,7 +205,7 @@ nav .admin-link {
   overflow: hidden;
 }
 
-.hero:after {
+.hero::after {
   content: "⚽";
   position: absolute;
   right: 8%;
@@ -172,8 +236,7 @@ nav .admin-link {
   margin-bottom: 15px;
 }
 
-.hero h1 span,
-.section-heading h2 span {
+.hero h1 span {
   color: var(--gold);
 }
 
@@ -183,7 +246,9 @@ nav .admin-link {
   margin-bottom: 25px;
 }
 
-/* BOTONES */
+/* =====================================
+   BOTONES
+===================================== */
 
 .btn {
   border: 0;
@@ -208,11 +273,18 @@ nav .admin-link {
   font-size: 12px;
 }
 
+.btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
 .full-width {
   width: 100%;
 }
 
-/* ESTADÍSTICAS */
+/* =====================================
+   ESTADÍSTICAS Y TARJETAS
+===================================== */
 
 .stats {
   display: grid;
@@ -243,36 +315,6 @@ nav .admin-link {
   font-size: 13px;
 }
 
-/* SECCIONES */
-
-.section {
-  margin: 48px 0;
-  scroll-margin-top: 100px;
-}
-
-.section-heading {
-  margin-bottom: 20px;
-}
-
-.section-heading h2 {
-  font-size: 25px;
-}
-
-.section-heading p {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-}
-
-.card {
-  padding: 18px;
-}
-
 .card h3 {
   color: var(--gold);
   margin: 8px 0;
@@ -286,25 +328,64 @@ nav .admin-link {
   border-radius: 12px;
 }
 
-/* TARJETAS DE EQUIPOS */
+/* =====================================
+   RIEL 3D DE ESCUDOS
+===================================== */
 
-.team-card {
-  text-align: center;
-  transition: transform .2s, border-color .2s;
-}
-
-.team-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--gold);
-}
-
-.team-card-crest {
+#listaEquipos {
+  display: block !important;
   width: 100%;
-  min-height: 125px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  overflow: hidden;
+}
+
+.escudos-riel {
+  --movimiento: 0px;
+
+  position: relative;
   display: flex;
-  justify-content: center;
+  flex-wrap: nowrap;
   align-items: center;
-  margin-bottom: 12px;
+  gap: 35px;
+  width: 100%;
+  height: 280px;
+  overflow: hidden;
+  background: transparent;
+  perspective: 1000px;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.escudos-riel .escudo-3d {
+  position: relative;
+  flex: 0 0 155px;
+  width: 155px;
+  height: 155px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  left: var(--movimiento);
+  background: transparent;
+  border: none;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.escudos-riel .team-crest,
+.escudos-riel .team-crest-placeholder {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+}
+
+.escudos-riel .team-crest {
+  object-fit: contain;
+  filter: drop-shadow(0 8px 15px rgba(0, 0, 0, .35));
+  pointer-events: none;
 }
 
 .team-crest {
@@ -314,16 +395,23 @@ nav .admin-link {
   display: block;
 }
 
-.team-crest-placeholder {
-  width: 110px;
-  height: 110px;
+.team-crest-placeholder,
+.match-crest-placeholder,
+.scorer-team-crest-placeholder {
   display: grid;
   place-items: center;
-  font-size: 52px;
   color: var(--gold);
 }
 
-/* PARTIDOS */
+.team-crest-placeholder {
+  width: 110px;
+  height: 110px;
+  font-size: 52px;
+}
+
+/* =====================================
+   PARTIDOS
+===================================== */
 
 .match {
   background: var(--panel);
@@ -363,20 +451,15 @@ nav .admin-link {
   gap: 8px;
 }
 
-.match-crest {
-  width: 65px;
-  height: 65px;
-  object-fit: contain;
-  display: block;
-}
-
+.match-crest,
 .match-crest-placeholder {
   width: 65px;
   height: 65px;
-  display: grid;
-  place-items: center;
+  object-fit: contain;
+}
+
+.match-crest-placeholder {
   font-size: 30px;
-  color: var(--gold);
 }
 
 .team-name {
@@ -413,7 +496,9 @@ nav .admin-link {
   color: var(--gold2);
 }
 
-/* TABLAS */
+/* =====================================
+   TABLAS
+===================================== */
 
 table {
   width: 100%;
@@ -444,10 +529,11 @@ th:first-child {
   text-align: left;
 }
 
-/* FORMULARIOS */
+/* =====================================
+   FORMULARIOS
+===================================== */
 
-input,
-select {
+input, select {
   width: 100%;
   padding: 12px;
   background: #081710;
@@ -476,7 +562,9 @@ label {
   gap: 12px;
 }
 
-/* ADMINISTRACIÓN */
+/* =====================================
+   ADMINISTRACIÓN
+===================================== */
 
 .admin {
   display: none;
@@ -492,7 +580,8 @@ label {
 }
 
 .admin h2,
-.admin-section h3 {
+.admin-section h3,
+.gold-heading {
   color: var(--gold);
   margin-bottom: 15px;
 }
@@ -508,11 +597,6 @@ label {
 .login-box {
   max-width: 420px;
   margin: 25px auto;
-}
-
-.gold-heading {
-  color: var(--gold);
-  margin-bottom: 15px;
 }
 
 .admin-status,
@@ -535,7 +619,24 @@ label {
   margin-bottom: 12px;
 }
 
-/* IMÁGENES GENERALES */
+/* =====================================
+   VISTA PREVIA DE IMÁGENES
+===================================== */
+
+.crest-preview {
+  margin-top: 12px;
+  min-height: 80px;
+}
+
+.crest-preview img {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 5px;
+  background: var(--panel);
+}
 
 .item-image {
   width: 64px;
@@ -544,7 +645,194 @@ label {
   border-radius: 12px;
 }
 
-/* PIE DE PÁGINA */
+/* =====================================
+   GOLEADORES - PODIO
+===================================== */
+
+.scorers-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+  margin-top: 30px;
+}
+
+.podium-card {
+  text-align: center;
+  padding: 25px 15px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #20252e, #10141b);
+  border: 1px solid rgba(255, 255, 255, .12);
+  position: relative;
+  overflow: hidden;
+}
+
+.podium-first {
+  border: 2px solid #d9aa36;
+  background: linear-gradient(145deg, #423318, #17191d);
+  transform: translateY(-10px);
+}
+
+.podium-second {
+  border-color: #aeb7c4;
+}
+
+.podium-third {
+  border-color: #b87949;
+}
+
+.podium-medal {
+  font-size: 35px;
+  margin-bottom: 12px;
+}
+
+.podium-photo {
+  width: 115px;
+  height: 115px;
+  margin: auto;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid #d9aa36;
+  background: #292e37;
+}
+
+.podium-second .podium-photo {
+  border-color: #aeb7c4;
+}
+
+.podium-third .podium-photo {
+  border-color: #b87949;
+}
+
+.scorer-photo,
+.scorer-photo-placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.scorer-photo {
+  display: block;
+}
+
+.scorer-photo-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #343a45;
+  font-size: 42px;
+}
+
+.podium-card h3 {
+  margin: 16px 0 10px;
+  font-size: 19px;
+  color: white;
+}
+
+.podium-team {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #ddd;
+  font-size: 13px;
+}
+
+.scorer-team-crest,
+.scorer-team-crest-placeholder {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.scorer-team-crest-placeholder {
+  font-size: 20px;
+}
+
+.podium-category {
+  display: inline-block;
+  margin-top: 12px;
+  color: #d9aa36;
+  font-size: 12px;
+}
+
+.podium-goals {
+  margin-top: 15px;
+  font-size: 23px;
+  font-weight: bold;
+  color: #f2c14e;
+}
+
+.podium-rank {
+  margin-top: 15px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: white;
+  opacity: .75;
+}
+
+/* =====================================
+   LISTA DE GOLEADORES
+===================================== */
+
+.scorers-list {
+  margin-top: 35px;
+}
+
+.scorers-list h3 {
+  margin-bottom: 18px;
+  color: #d9aa36;
+}
+
+.scorer-list-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px;
+  margin-bottom: 10px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 13px;
+}
+
+.scorer-list-item .scorer-photo,
+.scorer-list-item .scorer-photo-placeholder {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  font-size: 25px;
+}
+
+.scorer-number {
+  font-size: 18px;
+  font-weight: bold;
+  color: #d9aa36;
+  min-width: 22px;
+}
+
+.scorer-list-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 4px;
+  color: white;
+  min-width: 0;
+}
+
+.scorer-list-info small {
+  color: #aaa;
+}
+
+.scorer-list-goals {
+  color: #f2c14e;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+/* =====================================
+   PIE DE PÁGINA
+===================================== */
 
 footer {
   border-top: 1px solid var(--line);
@@ -559,7 +847,9 @@ footer strong {
   color: var(--gold);
 }
 
-/* NOTIFICACIONES */
+/* =====================================
+   NOTIFICACIONES
+===================================== */
 
 .toast {
   position: fixed;
@@ -574,19 +864,34 @@ footer strong {
   max-width: 90%;
 }
 
-/* TABLET */
+/* =====================================
+   TABLETS
+===================================== */
 
-@media(max-width: 850px) {
+@media (max-width: 850px) {
   .nav {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  nav {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+  }
+
+  nav a {
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .hero {
     padding: 30px 24px;
   }
 
-  .hero:after {
+  .hero::after {
     font-size: 100px;
   }
 
@@ -595,9 +900,49 @@ footer strong {
   }
 }
 
-/* CELULARES */
+/* =====================================
+   PODIO EN CELULARES
+===================================== */
 
-@media(max-width: 550px) {
+@media (max-width: 650px) {
+  .scorers-podium {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .podium-first {
+    transform: none;
+  }
+
+  .podium-card {
+    padding: 22px 12px;
+  }
+}
+
+/* =====================================
+   CELULARES
+===================================== */
+
+@media (max-width: 600px) {
+  .escudos-riel {
+    gap: 18px;
+    height: 220px;
+  }
+
+  .escudos-riel .escudo-3d {
+    flex: 0 0 105px;
+    width: 105px;
+    height: 105px;
+  }
+}
+
+@media (max-width: 550px) {
+  .brand .logo {
+    width: 65px;
+    height: 65px;
+    min-width: 65px;
+  }
+
   .container {
     padding: 20px 13px;
   }
@@ -640,12 +985,6 @@ footer strong {
     font-size: 20px;
   }
 
-  .team-crest,
-  .team-crest-placeholder {
-    width: 85px;
-    height: 85px;
-  }
-
   .admin {
     padding: 14px;
   }
@@ -655,786 +994,20 @@ footer strong {
   }
 }
 
-/* ESCUDOS DE EQUIPOS */
-
-.team-card-crest {
-  width: 100%;
-  min-height: 125px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.team-crest {
-  width: 110px;
-  height: 110px;
-  object-fit: contain;
-  display: block;
-}
-
-.team-crest-placeholder {
-  width: 110px;
-  height: 110px;
-  display: grid;
-  place-items: center;
-  font-size: 52px;
-  color: var(--gold);
-}
-
-/* ESCUDOS EN PARTIDOS */
-
-.match-team {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.match-crest {
-  width: 65px;
-  height: 65px;
-  object-fit: contain;
-  display: block;
-}
-
-.match-crest-placeholder {
-  width: 65px;
-  height: 65px;
-  display: grid;
-  place-items: center;
-  font-size: 30px;
-  color: var(--gold);
-}
-
-/* VISTA PREVIA */
-
-.crest-preview {
-  margin-top: 12px;
-  min-height: 80px;
-}
-
-.crest-preview img {
-  width: 100px;
-  height: 100px;
-  object-fit: contain;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 5px;
-  background: var(--panel);
-}
-
-/* AJUSTE PARA CELULARES */
-
-@media(max-width: 550px) {
-  .match-crest,
-  .match-crest-placeholder {
-    width: 48px;
-    height: 48px;
-  }
-
-  .team-crest,
-  .team-crest-placeholder {
-    width: 90px;
-    height: 90px;
-  }
-
-  .team-name {
-    overflow-wrap: anywhere;
-  }
-}
-
-/* DISEÑO ESPECIAL DE GOLEADORES */
-
-.scorer-row td {
-  padding: 14px 10px;
-  vertical-align: middle;
-}
-
-.scorer-position {
-  font-size: 24px;
-  font-weight: bold;
-  color: var(--gold);
-}
-
-.scorer-player {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-align: left;
-  min-width: 150px;
-}
-
-.scorer-photo,
-.scorer-photo-placeholder {
-  width: 55px;
-  height: 55px;
-  min-width: 55px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--gold);
-}
-
-.scorer-photo-placeholder {
-  display: grid;
-  place-items: center;
-  font-size: 25px;
-  background: var(--panel2);
-}
-
-.scorer-player-info {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.scorer-player-info strong {
-  color: var(--text);
-}
-
-.scorer-player-info small {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.scorer-team {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.scorer-team-crest,
-.scorer-team-crest-placeholder {
-  width: 38px;
-  height: 38px;
-  object-fit: contain;
-}
-
-.scorer-team-crest-placeholder {
-  display: grid;
-  place-items: center;
-  font-size: 22px;
-}
-
-.scorer-category {
-  background: var(--panel2);
-  color: var(--gold2);
-  padding: 5px 10px;
-  border-radius: 20px;
-  font-size: 12px;
-}
-
-.scorer-goals {
-  display: inline-block;
-  background: #493b20;
-  color: var(--gold2);
-  border: 1px solid var(--gold);
-  border-radius: 10px;
-  padding: 8px 14px;
-  font-size: 19px;
-  font-weight: bold;
-  min-width: 65px;
-}
-
-.scorer-first {
-  background: #2b291b;
-}
-
-.scorer-first .scorer-player-info strong {
-  color: var(--gold2);
-}
-
-@media(max-width: 550px) {
-  .scorer-photo,
-  .scorer-photo-placeholder {
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
-  }
-
-  .scorer-player {
-    gap: 7px;
-    min-width: 120px;
-  }
-
-  .scorer-team-crest,
-  .scorer-team-crest-placeholder {
-    width: 28px;
-    height: 28px;
-  }
-
-  .scorer-goals {
-    font-size: 15px;
-    padding: 6px 9px;
-  }
-}
-
-/* =================================
-   GOLEADORES - PODIO
-================================= */
-
-.scorers-podium {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  align-items: stretch;
-  margin-top: 30px;
-}
-
-.podium-card {
-  text-align: center;
-  padding: 25px 15px;
-  border-radius: 20px;
-  background: linear-gradient(145deg, #20252e, #10141b);
-  border: 1px solid rgba(255,255,255,.12);
-  position: relative;
-  overflow: hidden;
-}
-
-.podium-first {
-  border: 2px solid #d9aa36;
-  background: linear-gradient(145deg, #423318, #17191d);
-  transform: translateY(-10px);
-}
-
-.podium-second {
-  border-color: #aeb7c4;
-}
-
-.podium-third {
-  border-color: #b87949;
-}
-
-.podium-medal {
-  font-size: 35px;
-  margin-bottom: 12px;
-}
-
-.podium-photo {
-  width: 115px;
-  height: 115px;
-  margin: auto;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 4px solid #d9aa36;
-  background: #292e37;
-}
-
-.podium-second .podium-photo {
-  border-color: #aeb7c4;
-}
-
-.podium-third .podium-photo {
-  border-color: #b87949;
-}
-
-.scorer-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-  display: block;
-}
-
-.scorer-photo-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #343a45;
-  font-size: 42px;
-  border-radius: 50%;
-}
-
-.podium-card h3 {
-  margin: 16px 0 10px;
-  font-size: 19px;
-  color: white;
-}
-
-.podium-team {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: #ddd;
-  font-size: 13px;
-}
-
-.scorer-team-crest {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-}
-
-.scorer-team-crest-placeholder {
-  font-size: 20px;
-}
-
-.podium-category {
-  display: inline-block;
-  margin-top: 12px;
-  color: #d9aa36;
-  font-size: 12px;
-}
-
-.podium-goals {
-  margin-top: 15px;
-  font-size: 23px;
-  font-weight: bold;
-  color: #f2c14e;
-}
-
-.podium-rank {
-  margin-top: 15px;
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: #fff;
-  opacity: .75;
-}
-
-.scorers-list {
-  margin-top: 35px;
-}
-
-.scorers-list h3 {
-  margin-bottom: 18px;
-  color: #d9aa36;
-}
-
-.scorer-list-item {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 13px;
-  margin-bottom: 10px;
-  background: rgba(255,255,255,.05);
-  border: 1px solid rgba(255,255,255,.08);
-  border-radius: 13px;
-}
-
-.scorer-list-item .scorer-photo,
-.scorer-list-item .scorer-photo-placeholder {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-}
-
-.scorer-number {
-  font-size: 18px;
-  font-weight: bold;
-  color: #d9aa36;
-  min-width: 22px;
-}
-
-.scorer-list-info {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 4px;
-  color: white;
-  min-width: 0;
-}
-
-.scorer-list-info small {
-  color: #aaa;
-}
-
-.scorer-list-goals {
-  color: #f2c14e;
-  font-weight: bold;
-  white-space: nowrap;
-}
-
-@media (max-width: 650px) {
-  .scorers-podium {
-    grid-template-columns: 1fr;
-    gap: 15px;
-  }
-
-  .podium-first {
-    transform: none;
-    order: 0;
-  }
-
-  .podium-second {
-    order: 1;
-  }
-
-  .podium-third {
-    order: 2;
-  }
-
-  .podium-card {
-    padding: 22px 12px;
-  }
-}
-
 /* =====================================
-   NAVEGACIÓN POR VENTANAS
+   REDUCIR MOVIMIENTO
 ===================================== */
-
-/* Ocultar las vistas que no están activas */
-[hidden] {
-  display: none !important;
-}
-
-/* Sección activa */
-.section:not([hidden]) {
-  display: block;
-  animation: aparecerVista .3s ease;
-}
-
-/* Animación */
-@keyframes aparecerVista {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Opción activa de navegación */
-nav a.active {
-  color: var(--gold);
-  background: var(--panel);
-  border: 1px solid var(--gold);
-}
-
-/* Navegación móvil */
-@media(max-width: 850px) {
-  nav {
-    width: 100%;
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    padding-bottom: 8px;
-    scrollbar-width: thin;
-  }
-
-  nav a {
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-}
-
-
-/* =====================================
-   RIEL 3D DE ESCUDOS - COPA ÁNGELES
-===================================== */
-
-#listaEquipos {
-  display: block !important;
-  width: 100%;
-  background: transparent !important;
-  border: none !important;
-  padding: 0;
-  overflow: hidden;
-}
-
-.escudos-riel {
-  --tamano-escudo: 170px;
-  --espacio-escudos: 25px;
-
-  display: flex;
-  align-items: center;
-  gap: var(--espacio-escudos);
-
-  width: 100%;
-  min-height: 320px;
-
-  padding: 40px max(
-    0px,
-    calc((100% - var(--tamano-escudo)) / 2)
-  );
-
-  overflow-x: auto;
-  overflow-y: hidden;
-
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-
-  background: transparent;
-  border: none;
-  box-shadow: none;
-
-  cursor: grab;
-  user-select: none;
-  -webkit-overflow-scrolling: touch;
-  isolation: isolate;
-}
-
-.escudos-riel::-webkit-scrollbar {
-  display: none;
-}
-
-/* CADA ESCUDO */
-
-.escudo-item {
-  flex: 0 0 var(--tamano-escudo);
-
-  width: var(--tamano-escudo);
-  height: var(--tamano-escudo);
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  position: relative;
-
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-
-  padding: 0 !important;
-  margin: 0 !important;
-
-  scroll-snap-align: center;
-  scroll-snap-stop: normal;
-
-  cursor: pointer;
-  overflow: visible;
-}
-
-/* ANIMACIÓN 3D */
-
-.escudo-3d {
-  width: 100%;
-  height: 100%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: transparent;
-  border: none;
-  box-shadow: none;
-
-  transform-origin: center center;
-
-  transition:
-    transform 180ms ease-out,
-    opacity 180ms ease-out,
-    filter 180ms ease-out;
-
-  will-change: transform, opacity;
-}
-
-/* IMAGEN DEL ESCUDO */
-
-.escudo-3d .team-crest {
-  width: 100%;
-  height: 100%;
-
-  max-width: 100%;
-  max-height: 100%;
-
-  object-fit: contain;
-  display: block;
-
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-
-  pointer-events: none;
-}
-
-/* ESCUDO CENTRAL */
-
-.escudo-item.central .escudo-3d {
-  filter: drop-shadow(
-    0 0 18px rgba(216, 180, 90, .35)
-  );
-}
-
-/* BALÓN SI NO TIENE ESCUDO */
-
-.escudo-3d .team-crest-placeholder {
-  width: 100%;
-  height: 100%;
-
-  display: grid;
-  place-items: center;
-
-  font-size: 75px;
-  color: var(--gold);
-
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-
-/* ARRASTRAR */
-
-.escudos-riel.arrastrando {
-  cursor: grabbing;
-  scroll-snap-type: none;
-  scroll-behavior: auto;
-}
-
-.escudos-riel.arrastrando .escudo-item {
-  cursor: grabbing;
-}
-
-.escudo-item:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 5px;
-  border-radius: 12px !important;
-}
-
-/* TABLETS */
-
-@media (max-width: 850px) {
-  .escudos-riel {
-    --tamano-escudo: 145px;
-    --espacio-escudos: 18px;
-
-    min-height: 280px;
-    padding-top: 35px;
-    padding-bottom: 35px;
-  }
-}
-
-/* CELULARES */
-
-@media (max-width: 550px) {
-  .escudos-riel {
-    --tamano-escudo: 120px;
-    --espacio-escudos: 12px;
-
-    min-height: 230px;
-    padding-top: 30px;
-    padding-bottom: 30px;
-  }
-
-  .escudo-3d .team-crest-placeholder {
-    font-size: 55px;
-  }
-}
-
-/* REDUCIR MOVIMIENTO */
 
 @media (prefers-reduced-motion: reduce) {
-  .escudo-3d {
-    transition: none;
-  }
-
-  .escudos-riel {
+  html {
     scroll-behavior: auto;
   }
-}
-/* ==================================
-   RIEL 3D DE ESCUDOS
-================================== */
 
-#listaEquipos.equipos-riel-container {
-  display: block !important;
-  width: 100%;
-  overflow: hidden;
-  background: transparent !important;
-  border: none !important;
-  padding: 0;
-}
-
-/* RIEL HORIZONTAL */
-
-.escudos-riel {
-  --movimiento: 0px;
-
-  position: relative;
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  align-items: center;
-  gap: 35px;
-
-  width: 100%;
-  height: 280px;
-
-  overflow: hidden;
-  background: transparent;
-  border: none;
-
-  perspective: 1000px;
-}
-
-/* ESCUDOS SIN CUADROS */
-
-.escudos-riel .escudo-3d {
-  position: relative;
-
-  flex: 0 0 155px;
-  width: 155px;
-  height: 155px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-
-  left: var(--movimiento);
-
-  transform-origin: center center;
-  will-change: transform, opacity;
-}
-
-/* IMÁGENES */
-
-.escudos-riel .team-crest {
-  display: block;
-
-  width: 100% !important;
-  height: 100% !important;
-
-  object-fit: contain;
-
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-
-  filter: drop-shadow(
-    0 8px 15px rgba(0, 0, 0, 0.35)
-  );
-
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-/* ESCUDO SIN IMAGEN */
-
-.escudos-riel .team-crest-placeholder {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  font-size: 65px;
-}
-
-/* CELULARES */
-
-@media (max-width: 600px) {
-  .escudos-riel {
-    gap: 18px;
-    height: 220px;
+  .section:not([hidden]) {
+    animation: none;
   }
 
-  .escudos-riel .escudo-3d {
-    flex: 0 0 105px;
-    width: 105px;
-    height: 105px;
+  .escudo-3d {
+    transition: none;
   }
 }
