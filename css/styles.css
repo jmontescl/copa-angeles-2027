@@ -1560,3 +1560,97 @@ footer strong {
   }
 }
 
+/* =====================================
+   PARTIDOS EN VERTICAL
+   COPA ÁNGELES 2027
+===================================== */
+
+.partidos-columnas {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  width: 100%;
+}
+
+/* Sección de partidos */
+
+.partidos-columna {
+  width: 100%;
+  padding: 20px;
+  border-radius: 20px;
+}
+
+/* Programados arriba */
+
+.partidos-columna:first-child {
+  order: 1;
+}
+
+/* Finalizados abajo */
+
+.partidos-columna:last-child {
+  order: 2;
+}
+
+/* Distribución de tarjetas */
+
+.partidos-listado {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(300px, 100%), 1fr)
+  );
+  gap: 18px;
+}
+
+/* Tarjetas */
+
+.partido-tarjeta {
+  margin: 0;
+  width: 100%;
+}
+
+/* Encabezados */
+
+.partidos-titulo {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+/* Separación entre secciones */
+
+.programados-titulo {
+  background: rgba(47, 150, 90, .15);
+  border: 1px solid #368554;
+  color: #a9e4bd;
+}
+
+.finalizados-titulo {
+  background: rgba(216, 180, 90, .15);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+}
+
+/* Mensaje cuando no hay partidos */
+
+.partidos-listado .empty {
+  grid-column: 1 / -1;
+}
+
+/* Celulares */
+
+@media (max-width: 600px) {
+
+  .partidos-columnas {
+    gap: 20px;
+  }
+
+  .partidos-columna {
+    padding: 12px;
+  }
+
+  .partidos-listado {
+    grid-template-columns: 1fr;
+  }
+
+}
