@@ -1,4 +1,3 @@
-
 import { state } from "./data.js";
 import { $, safe, category, getValue, prettyDate } from "./utils.js";
 
@@ -87,13 +86,13 @@ function matchCategory(match) {
     team => String(team.id) === String(match.equipo_visitante_id)
   );
 
-  return (
+  return String(
     match.categoria ||
     match.categoria_nombre ||
     (local ? category(local) : "") ||
     (visitante ? category(visitante) : "") ||
     "Sin categoría"
-  );
+  ).trim();
 }
 
 // ==============================
@@ -158,13 +157,17 @@ export function renderTeams() {
   const options =
     '<option value="">Seleccionar equipo</option>' +
     state.equipos.map(team => `
-      <option value="${team.id}">
+      <option value="${safe(team.id)}">
         ${safe(team.nombre)} (${safe(category(team))})
       </option>
     `).join("");
 
   ["jugEquipo", "parLocal", "parVisitante"].forEach(id => {
-    $(id).innerHTML = options;
+    const element = $(id);
+
+    if (element) {
+      element.innerHTML = options;
+    }
   });
 }
 
@@ -335,191 +338,284 @@ export function renderPlayers() {
 
   const filter = $("filtroJugadores").value;
 
-  const rows = state.jugadores.filter(player =>
-    !filter || category(teamForPlayer(player)) === filter
-  );
+  const rows = state.jugadores.filter(player => {
+    const team = teamForPlayer(player);
+
+    return !filter || (team && category(team) === filter);
+  });
 
   $("tablaJugadores").innerHTML = rows.length
-    ? rows.map(player => `
-        <tr>
-          <td>${safe(player.nombre)}</td>
-          <td>${safe(teamName(player.equipo_id))}</td>
-          <td>${safe(category(teamForPlayer(player)))}</td>
-          <td>${safe(player.dorsal ?? "—")}</td>
-        </tr>
-      `).join("")
+    ? rows.map(player => {
+        const team = teamForPlayer(player);
+
+        return `
+          <tr>
+            <td>${safe(player.nombre)}</td>
+            <td>${safe(teamName(player.equipo_id))}</td>
+            <td>${safe(team ? category(team) : "Sin categoría")}</td>
+            <td>${safe(player.dorsal ?? "—")}</td>
+          </tr>
+        `;
+      }).join("")
     : '<tr><td colspan="4">No hay jugadores en esta categoría.</td></tr>';
 
   $("golJugador").innerHTML =
     '<option value="">Seleccionar jugador</option>' +
     state.jugadores.map(player => `
-      <option value="${player.id}">
+      <option value="${safe(player.id)}">
         ${safe(player.nombre)}
       </option>
     `).join("");
 }
 
 // ==============================
-// CALENDARIO DE PARTIDOS
-// POR CATEGORÍAS Y ESTADOS
+// FILTRO DE CATEGORÍAS
+// ==============================
+
+let categoriaPartidosSeleccionada = "";
+
+function crearFiltroPartidos(contenedor, categorias) {
+  let filtro = document.getElementById("filtroCategoriaPartidos");
+
+  if (!filtro) {
+    const bloque = document.createElement("div");
+
+    bloque.className = "filtro-partidos-bloque";
+
+    bloque.style.cssText = `
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0 0 24px;
+      padding: 18px;
+      border: 1px solid rgba(218,181,83,0.25);
+      border-radius: 16px;
+      background: rgba(218,181,83,0.06);
+    `;
+
+    bloque.innerHTML = `
+      <label for="filtroCategoriaPartidos"
+        style="color:#e2bc60;font-weight:700;font-size:16px;">
+        ⚽ Seleccionar categoría
+      </label>
+
+      <select id="filtroCategoriaPartidos"
+        style="
+          width:100%;
+          padding:13px;
+          border-radius:12px;
+          border:1px solid rgba(218,181,83,0.4);
+          background:#14291f;
+          color:#ffffff;
+          font-size:16px;
+          cursor:pointer;
+        ">
+      </select>
+    `;
+
+    contenedor.before(bloque);
+
+    filtro = document.getElementById("filtroCategoriaPartidos");
+
+    filtro.addEventListener("change", () => {
+      categoriaPartidosSeleccionada = filtro.value;
+      renderMatches();
+    });
+  }
+
+  if (!categorias.includes(categoriaPartidosSeleccionada)) {
+    categoriaPartidosSeleccionada = categorias[0] || "";
+  }
+
+  filtro.innerHTML = categorias.length
+    ? categorias.map(cat => `
+        <option value="${safe(cat)}">
+          Categoría ${safe(cat)}
+        </option>
+      `).join("")
+    : '<option value="">No hay categorías</option>';
+
+  filtro.value = categoriaPartidosSeleccionada;
+}
+
+// ==============================
+// TARJETA DE PARTIDO
+// ==============================
+
+function tarjetaPartido(match, finalizado) {
+  return `
+    <article class="cal-match">
+
+      <div class="cal-match-top">
+
+        <span class="cal-date">
+          📅 ${safe(prettyDate(match.fecha))}
+        </span>
+
+        <span class="cal-status ${
+          finalizado ? "cal-done" : "cal-pending"
+        }">
+          ${finalizado ? "Finalizado" : "Programado"}
+        </span>
+
+      </div>
+
+      <div class="cal-match-teams">
+
+        ${matchTeam(match.equipo_local_id)}
+
+        <div class="cal-score ${
+          finalizado ? "cal-score-result" : "cal-score-vs"
+        }">
+
+          ${
+            finalizado
+              ? `${safe(match.goles_local ?? "—")} : ${safe(match.goles_visitante ?? "—")}`
+              : "VS"
+          }
+
+        </div>
+
+        ${matchTeam(match.equipo_visitante_id)}
+
+      </div>
+
+      <div class="cal-venue">
+        📍 ${safe(match.cancha || "Cancha pendiente")}
+      </div>
+
+    </article>
+  `;
+}
+
+// ==============================
+// PARTIDOS
+// CATEGORÍA SELECCIONADA
+// PROGRAMADOS ARRIBA
+// FINALIZADOS ABAJO
 // ==============================
 
 export function renderMatches() {
-  $("totalPartidos").textContent = state.partidos.length;
-
   const contenedor = $("listaPartidos");
+
+  if (!contenedor) return;
 
   contenedor.classList.remove("grid");
   contenedor.classList.add("calendario-container");
 
-  const grupos = new Map();
+  const categorias = [...new Set(
+    state.partidos.map(match => matchCategory(match))
+  )].sort((a, b) =>
+    a.localeCompare(b, "es", { numeric: true })
+  );
 
-  state.partidos.forEach(match => {
-    const cat = String(matchCategory(match)).trim();
+  crearFiltroPartidos(contenedor, categorias);
 
-    if (!grupos.has(cat)) {
-      grupos.set(cat, {
-        programados: [],
-        finalizados: []
-      });
-    }
+  const partidos = state.partidos.filter(
+    match => matchCategory(match) === categoriaPartidosSeleccionada
+  );
 
+  $("totalPartidos").textContent = partidos.length;
+
+  const programados = [];
+  const finalizados = [];
+
+  partidos.forEach(match => {
     const estado = String(
       match.estado || "Programado"
     ).trim().toLowerCase();
 
     if (estado === "finalizado") {
-      grupos.get(cat).finalizados.push(match);
+      finalizados.push(match);
     } else {
-      grupos.get(cat).programados.push(match);
+      programados.push(match);
     }
   });
 
-  function tarjetaPartido(match, finalizado) {
-    return `
-      <article class="cal-match">
+  programados.sort((a, b) =>
+    new Date(a.fecha) - new Date(b.fecha)
+  );
 
-        <div class="cal-match-top">
-
-          <span class="cal-date">
-            📅 ${safe(prettyDate(match.fecha))}
-          </span>
-
-          <span class="cal-status ${
-            finalizado ? "cal-done" : "cal-pending"
-          }">
-            ${finalizado ? "Finalizado" : "Programado"}
-          </span>
-
-        </div>
-
-        <div class="cal-match-teams">
-
-          ${matchTeam(match.equipo_local_id)}
-
-          <div class="cal-score ${
-            finalizado ? "cal-score-result" : "cal-score-vs"
-          }">
-
-            ${
-              finalizado
-                ? `${safe(match.goles_local ?? "—")} : ${safe(match.goles_visitante ?? "—")}`
-                : "VS"
-            }
-
-          </div>
-
-          ${matchTeam(match.equipo_visitante_id)}
-
-        </div>
-
-        <div class="cal-venue">
-          📍 ${safe(match.cancha || "Cancha pendiente")}
-        </div>
-
-      </article>
-    `;
-  }
-
-  const categorias = [...grupos.entries()].sort(
-    (a, b) => a[0].localeCompare(b[0], "es", {
-      numeric: true
-    })
+  finalizados.sort((a, b) =>
+    new Date(b.fecha) - new Date(a.fecha)
   );
 
   contenedor.innerHTML = categorias.length
-    ? categorias.map(([cat, partidos]) => `
+    ? `
+      <section class="cal-category">
 
-        <section class="cal-category">
+        <div class="cal-category-title">
+          <span>⚽</span>
+          <h3>Categoría ${safe(categoriaPartidosSeleccionada)}</h3>
+        </div>
 
-          <div class="cal-category-title">
+        <div class="cal-columns"
+          style="display:flex;flex-direction:column;gap:24px;">
 
-            <span>⚽</span>
+          <!-- PARTIDOS PROGRAMADOS -->
 
-            <h3>Categoría ${safe(cat)}</h3>
+          <div class="cal-column">
 
-          </div>
+            <div class="cal-column-title pending">
 
-          <div class="cal-columns">
+              <span>🟢 Programados</span>
 
-            <div class="cal-column">
-
-              <div class="cal-column-title pending">
-
-                <span>🟢 Programados</span>
-
-                <span class="cal-count">
-                  ${partidos.programados.length}
-                </span>
-
-              </div>
-
-              <div class="cal-list">
-
-                ${
-                  partidos.programados.length
-                    ? partidos.programados
-                        .map(m => tarjetaPartido(m, false))
-                        .join("")
-                    : '<div class="cal-empty">No hay partidos programados.</div>'
-                }
-
-              </div>
+              <span class="cal-count">
+                ${programados.length}
+              </span>
 
             </div>
 
-            <div class="cal-column">
+            <div class="cal-list">
 
-              <div class="cal-column-title finished">
-
-                <span>🏆 Finalizados</span>
-
-                <span class="cal-count">
-                  ${partidos.finalizados.length}
-                </span>
-
-              </div>
-
-              <div class="cal-list">
-
-                ${
-                  partidos.finalizados.length
-                    ? partidos.finalizados
-                        .map(m => tarjetaPartido(m, true))
-                        .join("")
-                    : '<div class="cal-empty">Todavía no hay resultados.</div>'
-                }
-
-              </div>
+              ${
+                programados.length
+                  ? programados
+                      .map(match => tarjetaPartido(match, false))
+                      .join("")
+                  : '<div class="cal-empty">No hay partidos programados en esta categoría.</div>'
+              }
 
             </div>
 
           </div>
 
-        </section>
+          <!-- PARTIDOS FINALIZADOS -->
 
-      `).join("")
+          <div class="cal-column">
+
+            <div class="cal-column-title finished">
+
+              <span>🏆 Finalizados</span>
+
+              <span class="cal-count">
+                ${finalizados.length}
+              </span>
+
+            </div>
+
+            <div class="cal-list">
+
+              ${
+                finalizados.length
+                  ? finalizados
+                      .map(match => tarjetaPartido(match, true))
+                      .join("")
+                  : '<div class="cal-empty">Todavía no hay partidos finalizados.</div>'
+              }
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+    `
     : '<div class="empty">No hay partidos registrados.</div>';
+
+  // Los selectores de administración conservan
+  // todos los partidos, sin importar la categoría.
 
   const options =
     '<option value="">Seleccionar partido</option>' +
@@ -528,11 +624,17 @@ export function renderMatches() {
         ${safe(teamName(match.equipo_local_id))}
         vs
         ${safe(teamName(match.equipo_visitante_id))}
+        - ${safe(matchCategory(match))}
       </option>
     `).join("");
 
-  $("resPartido").innerHTML = options;
-  $("golPartido").innerHTML = options;
+  ["resPartido", "golPartido"].forEach(id => {
+    const element = $(id);
+
+    if (element) {
+      element.innerHTML = options;
+    }
+  });
 }
 
 // ==============================
@@ -821,8 +923,8 @@ export function renderDeleteOptions() {
   $("eliminarId").innerHTML =
     '<option value="">Seleccionar registro</option>' +
     records.map(([id, name]) => `
-      <option value="${id}">
-        ${safe(name)} (#${id})
+      <option value="${safe(id)}">
+        ${safe(name)} (#${safe(id)})
       </option>
     `).join("");
 }
