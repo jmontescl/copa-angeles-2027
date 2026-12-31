@@ -1,3 +1,4 @@
+
 import { state } from "./data.js";
 import { $, safe, category, getValue, prettyDate } from "./utils.js";
 
@@ -359,70 +360,171 @@ export function renderPlayers() {
 }
 
 // ==============================
-// PARTIDOS - NUEVA TARJETA
+// CALENDARIO DE PARTIDOS
+// POR CATEGORÍAS Y ESTADOS
 // ==============================
 
 export function renderMatches() {
   $("totalPartidos").textContent = state.partidos.length;
 
-  $("listaPartidos").innerHTML = state.partidos.length
-    ? state.partidos.map(match => `
-        <div class="match">
+  const contenedor = $("listaPartidos");
 
-          <div class="match-top">
+  contenedor.classList.remove("grid");
+  contenedor.classList.add("calendario-container");
 
-            <span class="match-date">
-              ${safe(prettyDate(match.fecha))}
-            </span>
+  const grupos = new Map();
 
-            <span class="match-category"
-              style="
-                background: rgba(218, 181, 83, 0.12);
-                color: #e2bc60;
-                border: 1px solid rgba(218, 181, 83, 0.3);
-                border-radius: 20px;
-                padding: 5px 12px;
-                font-size: 13px;
-                font-weight: 600;
-                display: inline-block;
-              ">
-              Categoría ${safe(matchCategory(match))}
-            </span>
+  state.partidos.forEach(match => {
+    const cat = String(matchCategory(match)).trim();
 
-            <span class="status ${
-              (match.estado || "").toLowerCase() === "finalizado"
-                ? "finalizado" : ""
-            }">
-              ${safe(match.estado || "Programado")}
-            </span>
+    if (!grupos.has(cat)) {
+      grupos.set(cat, {
+        programados: [],
+        finalizados: []
+      });
+    }
 
-          </div>
+    const estado = String(
+      match.estado || "Programado"
+    ).trim().toLowerCase();
 
-          <div class="match-teams">
+    if (estado === "finalizado") {
+      grupos.get(cat).finalizados.push(match);
+    } else {
+      grupos.get(cat).programados.push(match);
+    }
+  });
 
-            ${matchTeam(match.equipo_local_id)}
+  function tarjetaPartido(match, finalizado) {
+    return `
+      <article class="cal-match">
 
-            <div class="score">
-              ${safe(match.goles_local ?? "—")} :
-              ${safe(match.goles_visitante ?? "—")}
-            </div>
+        <div class="cal-match-top">
 
-            ${matchTeam(match.equipo_visitante_id)}
+          <span class="cal-date">
+            📅 ${safe(prettyDate(match.fecha))}
+          </span>
 
-          </div>
-
-          <div class="match-bottom">
-            📍 ${safe(match.cancha || "Cancha pendiente")}
-          </div>
+          <span class="cal-status ${
+            finalizado ? "cal-done" : "cal-pending"
+          }">
+            ${finalizado ? "Finalizado" : "Programado"}
+          </span>
 
         </div>
+
+        <div class="cal-match-teams">
+
+          ${matchTeam(match.equipo_local_id)}
+
+          <div class="cal-score ${
+            finalizado ? "cal-score-result" : "cal-score-vs"
+          }">
+
+            ${
+              finalizado
+                ? `${safe(match.goles_local ?? "—")} : ${safe(match.goles_visitante ?? "—")}`
+                : "VS"
+            }
+
+          </div>
+
+          ${matchTeam(match.equipo_visitante_id)}
+
+        </div>
+
+        <div class="cal-venue">
+          📍 ${safe(match.cancha || "Cancha pendiente")}
+        </div>
+
+      </article>
+    `;
+  }
+
+  const categorias = [...grupos.entries()].sort(
+    (a, b) => a[0].localeCompare(b[0], "es", {
+      numeric: true
+    })
+  );
+
+  contenedor.innerHTML = categorias.length
+    ? categorias.map(([cat, partidos]) => `
+
+        <section class="cal-category">
+
+          <div class="cal-category-title">
+
+            <span>⚽</span>
+
+            <h3>Categoría ${safe(cat)}</h3>
+
+          </div>
+
+          <div class="cal-columns">
+
+            <div class="cal-column">
+
+              <div class="cal-column-title pending">
+
+                <span>🟢 Programados</span>
+
+                <span class="cal-count">
+                  ${partidos.programados.length}
+                </span>
+
+              </div>
+
+              <div class="cal-list">
+
+                ${
+                  partidos.programados.length
+                    ? partidos.programados
+                        .map(m => tarjetaPartido(m, false))
+                        .join("")
+                    : '<div class="cal-empty">No hay partidos programados.</div>'
+                }
+
+              </div>
+
+            </div>
+
+            <div class="cal-column">
+
+              <div class="cal-column-title finished">
+
+                <span>🏆 Finalizados</span>
+
+                <span class="cal-count">
+                  ${partidos.finalizados.length}
+                </span>
+
+              </div>
+
+              <div class="cal-list">
+
+                ${
+                  partidos.finalizados.length
+                    ? partidos.finalizados
+                        .map(m => tarjetaPartido(m, true))
+                        .join("")
+                    : '<div class="cal-empty">Todavía no hay resultados.</div>'
+                }
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
       `).join("")
     : '<div class="empty">No hay partidos registrados.</div>';
 
   const options =
     '<option value="">Seleccionar partido</option>' +
     state.partidos.map(match => `
-      <option value="${match.id}">
+      <option value="${safe(match.id)}">
         ${safe(teamName(match.equipo_local_id))}
         vs
         ${safe(teamName(match.equipo_visitante_id))}
