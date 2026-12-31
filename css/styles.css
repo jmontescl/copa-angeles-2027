@@ -1654,3 +1654,202 @@ footer strong {
   }
 
 }
+/* ==================================
+   CORRECCIÓN DEL CALENDARIO DE PARTIDOS
+================================== */
+
+#listaPartidos.calendario-container {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  gap: 25px !important;
+  box-sizing: border-box;
+}
+
+.cal-category {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box;
+  padding: 20px;
+  border: 1px solid rgba(218, 181, 83, 0.2);
+  border-radius: 22px;
+  background: #101f19;
+}
+
+.cal-category-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #e2bc60;
+  border-bottom: 1px solid #304238;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+
+.cal-category-title h3 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.cal-columns {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  gap: 24px !important;
+}
+
+.cal-column {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+
+.cal-column-title {
+  display: flex !important;
+  justify-content: space-between;
+  align-items: center;
+  width: 100% !important;
+  box-sizing: border-box;
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-weight: bold;
+}
+
+.cal-column-title.pending {
+  background: #17382a;
+  color: #a3e5c0;
+  border-left: 5px solid #42c787;
+}
+
+.cal-column-title.finished {
+  background: #30351f;
+  color: #e2bc60;
+  border-left: 5px solid #e2bc60;
+}
+
+.cal-list {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  gap: 15px;
+}
+
+.cal-match {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box;
+  padding: 20px;
+  background: #182d23;
+  border: 1px solid #304638;
+  border-radius: 18px;
+}
+
+.cal-match-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #304638;
+}
+
+.cal-match-teams {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 24px 0;
+  width: 100%;
+}
+
+.cal-match-teams .match-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cal-match-teams .team-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: #ffffff;
+}
+
+.cal-match .match-crest,
+.cal-match .match-crest-placeholder {
+  width: 55px;
+  height: 55px;
+  object-fit: contain;
+  font-size: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cal-score {
+  text-align: center;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.cal-score-vs {
+  color: #a9bcb0;
+}
+
+.cal-score-result {
+  background: #343a24;
+  color: #e2bc60;
+  padding: 10px 16px;
+  border-radius: 10px;
+}
+
+.cal-venue {
+  text-align: center;
+  padding-top: 15px;
+  border-top: 1px solid #304638;
+  color: #a9bcb0;
+}
+
+.cal-count {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 50px;
+  padding: 5px 12px;
+}
+
+.cal-empty {
+  padding: 15px;
+  color: #a9bcb0;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .cal-category {
+    padding: 12px;
+  }
+
+  .cal-match {
+    padding: 12px;
+  }
+
+  .cal-category-title h3 {
+    font-size: 20px;
+  }
+
+  .cal-match-teams .team-name {
+    font-size: 14px;
+  }
+
+  .cal-score {
+    font-size: 18px;
+  }
+
+  .cal-score-result {
+    padding: 8px;
+  }
+}
