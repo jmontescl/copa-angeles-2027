@@ -54,7 +54,7 @@ function playerPhoto(player) {
 }
 
 // ==============================
-// PARTIDOS
+// EQUIPOS DE LOS PARTIDOS
 // ==============================
 
 function matchTeam(teamId) {
@@ -65,11 +65,34 @@ function matchTeam(teamId) {
   return `
     <div class="match-team">
       ${teamCrest(team, "match-crest")}
+
       <div class="team-name">
         ${safe(team?.nombre || "Equipo")}
       </div>
     </div>
   `;
+}
+
+// ==============================
+// CATEGORÍA DEL PARTIDO
+// ==============================
+
+function matchCategory(match) {
+  const local = state.equipos.find(
+    team => String(team.id) === String(match.equipo_local_id)
+  );
+
+  const visitante = state.equipos.find(
+    team => String(team.id) === String(match.equipo_visitante_id)
+  );
+
+  return (
+    match.categoria ||
+    match.categoria_nombre ||
+    (local ? category(local) : "") ||
+    (visitante ? category(visitante) : "") ||
+    "Sin categoría"
+  );
 }
 
 // ==============================
@@ -336,7 +359,7 @@ export function renderPlayers() {
 }
 
 // ==============================
-// PARTIDOS
+// PARTIDOS - NUEVA TARJETA
 // ==============================
 
 export function renderMatches() {
@@ -345,8 +368,26 @@ export function renderMatches() {
   $("listaPartidos").innerHTML = state.partidos.length
     ? state.partidos.map(match => `
         <div class="match">
+
           <div class="match-top">
-            <span>${safe(prettyDate(match.fecha))}</span>
+
+            <span class="match-date">
+              ${safe(prettyDate(match.fecha))}
+            </span>
+
+            <span class="match-category"
+              style="
+                background: rgba(218, 181, 83, 0.12);
+                color: #e2bc60;
+                border: 1px solid rgba(218, 181, 83, 0.3);
+                border-radius: 20px;
+                padding: 5px 12px;
+                font-size: 13px;
+                font-weight: 600;
+                display: inline-block;
+              ">
+              Categoría ${safe(matchCategory(match))}
+            </span>
 
             <span class="status ${
               (match.estado || "").toLowerCase() === "finalizado"
@@ -354,22 +395,26 @@ export function renderMatches() {
             }">
               ${safe(match.estado || "Programado")}
             </span>
+
           </div>
 
           <div class="match-teams">
+
             ${matchTeam(match.equipo_local_id)}
 
             <div class="score">
-              ${match.goles_local ?? "—"} :
-              ${match.goles_visitante ?? "—"}
+              ${safe(match.goles_local ?? "—")} :
+              ${safe(match.goles_visitante ?? "—")}
             </div>
 
             ${matchTeam(match.equipo_visitante_id)}
+
           </div>
 
           <div class="match-bottom">
-            ${safe(match.cancha || "Cancha pendiente")}
+            📍 ${safe(match.cancha || "Cancha pendiente")}
           </div>
+
         </div>
       `).join("")
     : '<div class="empty">No hay partidos registrados.</div>';
@@ -389,7 +434,7 @@ export function renderMatches() {
 }
 
 // ==============================
-// POSICIONES - NUEVO DISEÑO
+// POSICIONES
 // ==============================
 
 export function renderStandings() {
@@ -438,7 +483,7 @@ export function renderStandings() {
       team,
       name: team?.nombre ||
         getValue(position, "equipo", "nombre") || "Equipo",
-      category: category(team) || String(
+      category: (team ? category(team) : "") || String(
         getValue(position, "categoria", "categoría") || ""
       ),
       played,
@@ -547,7 +592,7 @@ export function renderScorers() {
       player,
       team,
       goals,
-      category: category(team)
+      category: team ? category(team) : ""
     };
   })
   .filter(item =>
