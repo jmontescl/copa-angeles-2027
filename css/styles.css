@@ -1853,3 +1853,56 @@ footer strong {
     padding: 8px;
   }
 }
+/* ==================================
+   FONDO DEL LEÓN EN LOS PARTIDOS
+================================== */
+
+.cal-match {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #182d23;
+}
+
+.cal-match::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background-image: url("./leon-fondo.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  opacity: 0.15;
+
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Mantener el contenido visible */
+
+.cal-match-top,
+.cal-match-teams,
+.cal-venue {
+  position: relative;
+  z-index: 1;
+}
+
+/* Fondo oscuro para mejorar la lectura */
+
+.cal-match::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    90deg,
+    rgba(10, 25, 18, 0.35),
+    rgba(10, 25, 18, 0.05),
+    rgba(10, 25, 18, 0.35)
+  );
+
+  z-index: -1;
+  pointer-events: none;
+}
